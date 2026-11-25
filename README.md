@@ -8,6 +8,7 @@ Uruchomienie (z katalogu głównego projektu):
 pip install -r requirements.txt
 python src/data_prep.py        # czyszczenie  -> dataset/processed/cicids2017_clean.parquet
 python src/preprocessing.py    # pre-processing, podziały -> dataset/processed/e*/
+python src/random_forest.py    # Random Forest (E1, E3) -> dataset/processed/results/
 ```
 
 ## 1. Czyszczenie danych (`src/data_prep.py`)
@@ -49,3 +50,42 @@ Rozmiary (Benign / DoS Hulk / FTP-Patator): train 1 324 680 / 120 788 / 4 149, v
 Każdy katalog zawiera `train.npz`, `val.npz`, `test.npz` (`X` – macierz float32, `y_bin` – 0/1, `y_multi` – 0=Benign, 1=DoS Hulk, 2=FTP-Patator), `scaler.joblib` oraz `features.json` (lista cech, odrzucone cechy skorelowane, ważności). Katalog `e3_*_ae` używa preprocesora z E2 i zawiera tylko `test.npz`.
 
 Uwaga: wartości walidacyjne/testowe mogą nieznacznie wychodzić poza [0, 1] (skaler uczony tylko na treningu) – to zamierzone.
+
+## 3. Metoda prosta: Random Forest (`src/random_forest.py`)
+
+Uczenie nadzorowane na tablicach z `src/preprocessing.py`. Dla każdego eksperymentu trenowane są dwa modele (`RandomForestClassifier`, 100 drzew, `n_jobs=-1`, seed 42): **binarny** (Benign / Attack) i **wieloklasowy** (Benign / DoS Hulk / FTP-Patator). Jedyny hiperparametr dobierany na zbiorze walidacyjnym (wg macro-F1) to `class_weight` ∈ {brak, `balanced_subsample`} – wybrane w niezbalansowanej klasie FTP-Patator (~0,3% danych). Wyniki raportowane są wyłącznie na zbiorze testowym.
+
+Wyniki (`dataset/processed/results/<eksperyment>_metrics.json` – dokładność, F1, precision/recall na klasę, macierz pomyłek, czasy, ważność cech; modele w `*_models.joblib`).
+
+### E1 – klasyfikacja (zbiór testowy: 310 633 przepływy)
+
+| Model | Accuracy | F1 macro | Czas treningu | Predykcja (cały test) |
+|---|---|---|---|---|
+| binarny | 0,9999 | 0,9996 | 51 s | 0,2 s |
+| wieloklasowy | 0,9999 | 0,9993 | 43 s | 0,2 s |
+
+Macierz pomyłek (wieloklasowa; wiersze – klasa prawdziwa, kolumny – przewidziana: Benign, DoS Hulk, FTP-Patator):
+
+|  | Benign | DoS Hulk | FTP-Patator |
+|---|---|---|---|
+| Benign | 283 841 | 19 | 1 |
+| DoS Hulk | 23 | 25 860 | 0 |
+| FTP-Patator | 1 | 0 | 888 |
+
+Najważniejsze cechy: `Bwd Packet Length Std`, `Packet Length Max`, `Fwd IAT Std`, `Idle Mean`, `Flow IAT Std`.
+
+### E3 – zero-day dla Random Forest
+
+Model trenowany bez jednego ataku, test zawiera wszystkie jego przepływy:
+
+| Atak pominięty w treningu | Wykryty jako atak (binarny / wieloklasowy) | Accuracy (test) | F1 macro (binarny) |
+|---|---|---|---|
+| DoS Hulk (172 554 przepływów) | 0,00 / 0,00 | 0,6227 | 0,3885 |
+| FTP-Patator (5 927 przepływów) | 0,00 / 0,00 | 0,9811 | 0,9430 |
+
+Random Forest całkowicie nie wykrywa nieznanego ataku (wszystkie przepływy uznaje za ruch normalny) – to punkt odniesienia dla autoencodera (E2/E3). Uwaga: F1 macro dla FTP-Patator jest wysokie tylko dlatego, że atak stanowi ~2% zbioru testowego; miarą istotną jest recall na nieznanym ataku.
+
+### Uwagi
+- Wyniki E1 bliskie 100% są typowe dla CIC-IDS2017 (ataki są łatwo separowalne po statystykach przepływów, a zbiór ma znane artefakty); wnioski o skuteczności warto opierać na E3 i na klasach mniejszościowych.
+- Podział jest losowy po przepływach (po deduplikacji), więc przepływy z tej samej sesji ataku mogą trafić jednocześnie do train i test, co dodatkowo zawyża wynik E1.
+- Pełny przebieg `random_forest.py` trwa ok. 9 minut (16 rdzeni); `--e1-only` wykonuje tylko E1.
