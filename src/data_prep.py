@@ -5,6 +5,8 @@ import json
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DATA_PATH = PROJECT_ROOT / "dataset"
+OUT_DIR = DATA_PATH / "processed"
+CLEAN_PATH = OUT_DIR / "cicids2017_clean.parquet"
 
 FILES = {
     "Monday": "Benign-Monday-no-metadata.parquet",
@@ -96,11 +98,11 @@ def normalize_labels(df: pd.DataFrame) -> pd.DataFrame:
     return df
 
 def clean_data(df: pd.DataFrame) -> pd.DataFrame:
-     # Clean column names
+    # Clean column names
     df.columns = df.columns.str.strip()
     df = normalize_labels(df)
 
-    # Handle Inf / NaN values 
+    # Handle Inf / NaN values
     feats = feature_columns(df)
     df[feats] = df[feats].replace([np.inf, -np.inf], np.nan)
     initial_rows = len(df)
@@ -111,24 +113,39 @@ def clean_data(df: pd.DataFrame) -> pd.DataFrame:
     df = df.drop(columns=[c for c in COLUMNS_TO_DROP if c in df.columns])
     feats = feature_columns(df)
 
+    # Negative durations / rates / IATs come from CICFlowMeter bugs (clock skew).
+    # Sentinel columns legitimately contain -1 and are handled below.
+    check = [c for c in feats if c not in SENTINEL_COLUMNS]
+    corrupt = (df[check] < 0).any(axis=1)
+    df = df[~corrupt].copy()
+    print(f"Dropped {int(corrupt.sum())} rows with impossible negative values.")
+
+    # Sentinel -1 -> 0 plus explicit "missing" indicator, so every feature is >= 0
+    for c in SENTINEL_COLUMNS:
+        df[f"{c} Missing"] = (df[c] < 0).astype(np.int8)
+        df[c] = df[c].clip(lower=0)
+    feats = feature_columns(df)
+
     # Drop zero-variance columns
-    constant_cols = [c for c in df.columns if df[c].nunique() <= 1]
+    constant_cols = [c for c in feats if df[c].nunique() <= 1]
     if constant_cols:
         print(f"Dropping constant columns: {constant_cols}")
         df = df.drop(columns=constant_cols)
+        feats = feature_columns(df)
 
-    # Remove duplicates
-    before_dedup = len(df)
-    df = df.drop_duplicates()
-    print(f"Removed {before_dedup - len(df)} duplicate rows.")
+    # Identical feature vectors with different labels are contradictory -> drop all
+    n = len(df)
+    n_labels = df.groupby(feats, observed=True, sort=False)["Label"].transform("nunique")
+    df = df[n_labels == 1]
+    print(f"Dropped {n - len(df)} rows with conflicting labels.")
 
-    # Clean and normalize labels
-    if "Label" in df.columns:
-        df["Label"] = df["Label"].str.strip()
+    # Global dedup on features, so the same flow cannot land in both train and test
+    n = len(df)
+    df = df.drop_duplicates(subset=feats, keep="first")
+    print(f"Removed {n - len(df)} duplicate rows.")
 
-    df["Label"] = df["Label"].astype("category")
-    df["Category"] = df["Category"].astype("category")
-    df["Day"] = df["Day"].astype("category")
+    for c in ("Label", "Category", "Day"):
+        df[c] = df[c].astype("category")
     return df.reset_index(drop=True)
 
 def main():
@@ -137,6 +154,11 @@ def main():
     print(f"Initial dataset shape {df.shape}")
     df = clean_data(df)
     print(f"\nCleaned dataset: {df.shape}")
+    print(df.groupby("Label", observed=True).size().to_string())
+
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    df.to_parquet(CLEAN_PATH, index=False)
+    print(f"Saved -> {CLEAN_PATH}")
 
 if __name__ == "__main__":
     main()
