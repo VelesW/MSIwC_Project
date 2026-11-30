@@ -1,5 +1,5 @@
 """
-Pre-processing for the FlowWatch experiments (stage 2, after src/data_prep.py).
+Pre-processing for the FlowWatch experiments (stage 2, after src/data/data_prep.py).
 
 Scope (per project plan): Benign, DoS Hulk, FTP-Patator (Brute Force FTP).
 
@@ -17,7 +17,7 @@ Experiments:
     E3  zero-day           : hold-out one attack family; RF trained without it, test contains it;
                              the autoencoder (E2 preprocessor) is evaluated on the same test set
 
-Run:  python src/preprocessing.py     (needs dataset/processed/cicids2017_clean.parquet)
+Run:  python -m src.data.preprocessing     (needs dataset/processed/cicids2017_clean.parquet)
 """
 import json
 from pathlib import Path
@@ -29,7 +29,7 @@ from sklearn.ensemble import RandomForestClassifier
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import MinMaxScaler
 
-from data_prep import CLEAN_PATH, OUT_DIR, feature_columns
+from src.data.data_prep import CLEAN_PATH, OUT_DIR, feature_columns
 
 SEED = 42
 SCOPE = ["Benign", "DoS Hulk", "FTP-Patator"]
@@ -41,12 +41,17 @@ RF_TOP_K = 30
 RF_RANK_SAMPLE = 200_000             # rows used to rank features (speed)
 
 
+def attack_tag(attack: str) -> str:
+    """File/directory-safe name of an attack, e.g. 'DoS Hulk' -> 'dos_hulk'."""
+    return attack.lower().replace(" ", "_")
+
+
 # --------------------------------------------------------------------------- #
 # Data selection and splits
 # --------------------------------------------------------------------------- #
 def load_scope(path: Path = CLEAN_PATH) -> pd.DataFrame:
     if not path.exists():
-        raise FileNotFoundError(f"{path} not found. Run `python src/data_prep.py` first.")
+        raise FileNotFoundError(f"{path} not found. Run `python -m src.data.data_prep` first.")
     df = pd.read_parquet(path)
     df = df[df["Label"].isin(SCOPE)].copy()
     df["Label"] = df["Label"].astype(str)
@@ -211,7 +216,7 @@ def main():
           f"(dropped {len(pre_ae.dropped_correlated)} correlated)")
 
     for h in ATTACKS:
-        tag = h.lower().replace(" ", "_")
+        tag = attack_tag(h)
         print(f"\nE3 zero-day, holdout={h}")
         tr, va, te = zero_day_split(train, val, test, h)
         for n, d in [("train", tr), ("val", va), ("test", te)]:

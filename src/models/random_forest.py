@@ -1,11 +1,11 @@
 """
 Simple method: Random Forest (supervised), experiments E1 and the RF part of E3.
 
-Reads the arrays produced by src/preprocessing.py and writes models + metrics to
+Reads the arrays produced by src/data/preprocessing.py and writes models + metrics to
 dataset/processed/results/.
 
-    python src/random_forest.py            # E1 + E3 (both hold-outs)
-    python src/random_forest.py --e1-only
+    python -m src.models.random_forest            # E1 + E3 (both hold-outs)
+    python -m src.models.random_forest --e1-only
 
 E1: binary (Benign vs attack) and multiclass (Benign / DoS Hulk / FTP-Patator) classifiers,
     trained on train, hyper-parameters (class_weight) chosen on val by macro F1, reported on test.
@@ -22,10 +22,10 @@ from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import (accuracy_score, confusion_matrix, f1_score,
                              precision_score, recall_score)
 
-from data_prep import OUT_DIR
-from preprocessing import ATTACKS, CLASSES, SEED
+from src.data.data_prep import ARTIFACTS_DIR, OUT_DIR
+from src.data.preprocessing import ATTACKS, CLASSES, SEED, attack_tag
 
-RESULTS = OUT_DIR / "results"
+RESULTS = ARTIFACTS_DIR
 N_TREES = 100
 # Small, deliberate grid: imbalance handling is the main lever (FTP-Patator is ~0.3% of rows)
 CLASS_WEIGHTS = [None, "balanced_subsample"]
@@ -101,10 +101,10 @@ def run_experiment(name: str, d: str, test_dir: str | None = None, unseen: str |
     out["feature_importance"] = {c: float(v) for c, v in imp}
 
     if unseen:
-        # Recall on the unseen attack, the zero-day number. The binary model counts any attack
-        # label as detected, the multiclass model counts only the unseen class label itself.
-        _, yb, ym = load(test_dir or d, "test")
-        Xte, *_ = load(test_dir or d, "test")
+        # Recall on the unseen attack, the zero-day number. A flow counts as detected when it is
+        # flagged as ANY attack (binary: label 1; multiclass: any class other than Benign), since the
+        # model cannot know the name of a class it never saw.
+        Xte, _, ym = load(test_dir or d, "test")
         k = CLASSES.index(unseen)
         m = ym == k
         out["unseen"] = {"attack": unseen, "n": int(m.sum()),
@@ -131,7 +131,7 @@ def main():
     run_experiment("e1_rf", "e1_rf")
     if not args.e1_only:
         for h in ATTACKS:
-            tag = h.lower().replace(" ", "_")
+            tag = attack_tag(h)
             run_experiment(f"e3_{tag}_rf", f"e3_{tag}_rf", unseen=h)
     print(f"\nSaved to {RESULTS}")
 

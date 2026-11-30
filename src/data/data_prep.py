@@ -3,10 +3,13 @@ import numpy as np
 import pandas as pd
 import json
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DATA_PATH = PROJECT_ROOT / "dataset"
 OUT_DIR = DATA_PATH / "processed"
 CLEAN_PATH = OUT_DIR / "cicids2017_clean.parquet"
+ARTIFACTS_DIR = OUT_DIR / "results"          # trained models + raw metric JSONs (large, gitignored)
+PREDICTIONS_DIR = OUT_DIR / "predictions"    # per-flow scores/predictions (large, gitignored)
+REPORT_DIR = PROJECT_ROOT / "results"        # tables (CSV), figures, summary (small, tracked in git)
 
 FILES = {
     "Monday": "Benign-Monday-no-metadata.parquet",
