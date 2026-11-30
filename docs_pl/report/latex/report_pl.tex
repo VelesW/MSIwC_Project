@@ -1,0 +1,742 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[polish]{babel}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{float}
+\usepackage[hidelinks]{hyperref}
+
+\newcommand{\pct}{\,\%}   % znak procent z cienką spacją
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.5em}
+\emergencystretch=3em
+
+% Wykresy: jedno źródło prawdy w results/figures/ (generowane przez src/reporting/visualize.py)
+\graphicspath{{../../../results/figures/}}
+% Liczby i tabele: generowane z results/tables/*.csv przez src/reporting/report_tables.py
+\input{generated/liczby.tex}
+
+\begin{document}
+
+% ================================================================ strona tytułowa
+\begin{titlepage}
+  \centering
+  \begin{minipage}[c]{0.15\textwidth}
+    \centering\includegraphics[width=\linewidth]{logo_pk.png}
+  \end{minipage}%
+  \begin{minipage}[c]{0.62\textwidth}
+    \centering
+    {\fontsize{22}{26}\selectfont\bfseries Politechnika Krakowska\\
+      im.\ Tadeusza Kościuszki\par}
+  \end{minipage}%
+  \begin{minipage}[c]{0.15\textwidth}
+    \centering\includegraphics[width=\linewidth]{logo_wiim.jpg}
+  \end{minipage}
+
+  \vspace{0.3cm}
+  {\color{darkgray}\large\textls[150]{Wydział Informatyki i~Matematyki}\par}
+  \vspace{0.2cm}
+  {\color{darkgray}\normalsize Informatyka\par}
+
+  \vfill
+  {\fontsize{24}{28}\selectfont\bfseries Wykrywanie anomalii w~ruchu sieciowym TCP/IP\\
+    za pomocą uczenia maszynowego\par}
+  \vspace{1.0cm}
+  {\fontsize{18}{22}\selectfont Metody Sztucznej Inteligencji\\ w~Cyberbezpieczeństwie -- Projekt\par}
+  \vspace{0.4cm}
+  {\large Sprawozdanie końcowe\par}
+  \vspace{0.2cm}
+  {\color{darkgray}\large 27.11.2026\par}
+
+  \vspace{3cm}
+  {\normalsize Michał Wilk, 147017\par}
+  {\normalsize Piotr Trojan, --\par}
+  {\normalsize Kacper Wietecha, --\par}
+  \vfill
+\end{titlepage}
+\pagenumbering{roman}
+
+% ================================================================ streszczenie
+\begin{abstract}
+Celem projektu było wykrywanie ataków w~ruchu sieciowym TCP/IP na podstawie statystyk przepływów ze zbioru
+CIC-IDS2017~\cite{ref:sharafaldin}, z~uwzględnieniem rozszerzenia o~wykrywanie ataków typu \emph{zero-day}, czyli
+nieobecnych w~danych uczących. Porównano dwie metody zaimplementowane w~aplikacji FlowWatch: nadzorowany las losowy
+(ang.\ \emph{Random Forest})~\cite{ref:breiman} oraz autoenkoder uczony wyłącznie na ruchu normalnym~\cite{ref:sakurada}, który
+uznaje przepływ za anomalię, gdy odległość Mahalanobisa reszty rekonstrukcji przekracza próg wyznaczony na danych
+walidacyjnych. Badano ruch normalny oraz dwa ataki: DoS Hulk i~Brute Force FTP (FTP-Patator). Na zbiorze testowym
+liczącym \NTest\ przepływy las losowy osiąga F1 równe \RFFone\ (95\pct\ przedział ufności \RFFoneCI), a~autoenkoder \AEFone\ (przedział ufności \AEFoneCI) przy odsetku fałszywych alarmów \AEFPR. W~eksperymencie zero-day las losowy
+wytrenowany bez danego ataku nie wykrywa go wcale (czułość \EThreeRFRecallDos, AUC \EThreeRFAUCDos\ dla DoS Hulk,
+czyli poziom losowy), podczas gdy autoenkoder wykrywa \EThreeAERecallDos\ przepływów DoS Hulk przy FPR poniżej 1\pct.
+Hipoteza robocza projektu -- las losowy jest lepszy dla ataków znanych, autoenkoder dla nieznanych -- potwierdza się
+dla DoS Hulk. Atak FTP-Patator autoenkoder szereguje poprawnie (AUC \EThreeAEAUCFtp), lecz jego wyniki leżą poniżej
+progu p99, więc przy rozsądnym odsetku fałszywych alarmów pozostaje niewykryty; wykrycie \SwpNinetyRecallFtp\ tych
+przepływów wymaga FPR około \SwpNinetyFPR.
+\end{abstract}
+
+% ================================================================ część wstępna
+\clearpage
+{\setlength{\parskip}{0pt}\tableofcontents}
+\clearpage
+{\setlength{\parskip}{0pt}\listoffigures}
+\clearpage
+{\setlength{\parskip}{0pt}\listoftables}
+\clearpage
+\pagenumbering{arabic}
+
+% ================================================================ 1
+\section{Sformułowanie problemu}\label{sec:problem}
+
+Systemy wykrywania włamań (IDS) analizujące ruch sieciowy muszą odróżniać ruch normalny od ataków na podstawie
+cech obserwowanych w~sieci. W~projekcie jednostką decyzji jest \emph{przepływ}: zbiór pakietów o~wspólnej krotce pięcioelementowej
+(adresy i~porty źródłowe i~docelowe, protokół), opisany przez około 80 statystyk wyznaczonych narzędziem
+CICFlowMeter -- liczby i~długości pakietów, czasy między pakietami, flagi TCP, okresy aktywności i~bezczynności.
+Każdy przepływ jest klasyfikowany jako ruch normalny albo atak.
+
+\subsection{Rozszerzenie: wykrywanie bez nadzoru i~ataki zero-day}
+
+Klasyczny klasyfikator nadzorowany rozpoznaje jedynie te ataki, których przykłady widział podczas treningu. W~praktyce
+istotne są również ataki nowe, dla których nie istnieją przykłady z~etykietami. Projekt realizuje więc rozszerzenie:
+sprawdza, czy model wykrywa atak typu zero-day, którego nie było w~danych uczących. Do tego celu służy autoenkoder
+uczony wyłącznie na ruchu normalnym, dla którego \emph{każdy} atak jest nieznany. Podejście to jest nienadzorowane
+w~sensie braku etykiet ataków; w~literaturze nazywa się je również półnadzorowanym, ponieważ zakłada, że dane uczące
+zawierają wyłącznie ruch normalny.
+
+\subsection{Hipoteza robocza}
+
+Zgodnie z~planem projektu przyjęto hipotezę: \textbf{las losowy osiągnie wyższą skuteczność na atakach znanych
+z~treningu, a~autoenkoder lepiej wykryje atak w~treningu pominięty.} Hipotezę weryfikują trzy eksperymenty:
+\begin{itemize}[nosep]
+  \item \textbf{E1} -- las losowy: klasyfikacja ruchu normalnego, DoS Hulk i~FTP-Patator (binarna i~wieloklasowa),
+  \item \textbf{E2} -- autoenkoder: wykrywanie obu ataków jako anomalii wraz z~analizą wpływu progu,
+  \item \textbf{E3} -- zero-day: las losowy trenowany bez jednego ataku i~testowany na nim, w~porównaniu
+    z~autoenkoderem na \emph{tych samych} danych testowych.
+\end{itemize}
+
+\subsection{Terminologia}\label{sec:terms}
+
+\emph{Czułość} (ang.\ \emph{recall}) to odsetek ataków wykrytych (oznaczonych jako atak). \emph{FPR} to odsetek przepływów
+normalnych błędnie oznaczonych jako atak (fałszywe alarmy). \emph{Zakres} miary wskazuje, na jakich przepływach jest
+ona liczona: \emph{wszystkie ataki łącznie} (klasa pozytywna to dowolny atak), \emph{konkretny atak} (odsetek jego
+przepływów wykrytych jako dowolny atak) lub \emph{ruch normalny} (FPR). \emph{Próg p99} to 99.~percentyl wyniku
+anomalii na przepływach normalnych zbioru walidacyjnego. \emph{Próg wyroczni} (ang.\ \emph{oracle}) maksymalizuje
+F1 na zbiorze walidacyjnym z~użyciem etykiet ataków; nie jest dostępny w~rzeczywistym scenariuszu zero-day i~służy
+wyłącznie jako górna granica osiągalnego wyniku.
+
+% ================================================================ 2
+\section{Rodzaje anomalii}\label{sec:anomalies}
+
+\begin{itemize}
+  \item \textbf{DoS Hulk} (środa, zbiór CIC-IDS2017) -- atak odmowy usługi na serwer WWW. Narzędzie Hulk generuje
+    zalew unikalnych żądań HTTP (losowe parametry URL, nagłówki \texttt{User-Agent} i~\texttt{Referer}), aby ominąć
+    pamięć podręczną i~wyczerpać zasoby serwera. W~statystykach przepływów objawia się nietypowymi długościami
+    pakietów zwrotnych i~rozkładem czasów między pakietami.
+  \item \textbf{Brute Force FTP} (FTP-Patator, wtorek) -- słownikowe odgadywanie haseł do usługi FTP narzędziem
+    Patator. Każda próba logowania to krótki, bardzo powtarzalny przepływ. Atak stanowi niewielki odsetek rekordów
+    (\EThreeNFtp\ przepływów po czyszczeniu), co czyni go klasą silnie niezrównoważoną.
+\end{itemize}
+
+Oba ataki różnią się charakterem: DoS Hulk wyraźnie odbiega od ruchu normalnego pod względem objętości i~dynamiki,
+natomiast pojedynczy przepływ FTP-Patator przypomina zwykłą, krótką sesję TCP. Różnica ta okaże się kluczowa
+w~wynikach (rozdział~\ref{sec:discussion}).
+
+% ================================================================ 3
+\section{Charakterystyka i~źródło danych}\label{sec:data}
+
+\subsection{Zbiór CIC-IDS2017}
+
+Zbiór CIC-IDS2017 przygotował Canadian Institute for Cybersecurity~\cite{ref:sharafaldin}. Obejmuje pięć dni ruchu
+(poniedziałek -- tylko ruch normalny, wtorek--piątek -- ruch normalny z~atakami) z~czternastoma typami ataków. Użyto
+wersji z~serwisu Kaggle~\cite{ref:kaggle} w~formacie Parquet (osiem plików, po jednym na scenariusz). Łącznie zbiór
+zawiera 2\,313\,810 przepływów i~77 cech. Znane problemy tego zbioru~\cite{ref:engelen} to duplikaty, wartości
+Inf/NaN, artefakty narzędzia CICFlowMeter (np.\ ujemne czasy trwania) oraz błędy etykietowania.
+
+\subsection{Czyszczenie (\texttt{src/data/data\_prep.py})}
+
+Czyszczenie wykonywane jest raz, na całym zbiorze, przed jakimkolwiek podziałem (tabela~\ref{tab:cleaning}):
+\begin{itemize}[nosep]
+  \item ujednolicenie etykiet (naprawa błędnego kodowania \texttt{Web Attack}, grupowanie w~rodziny ataków),
+  \item usunięcie wierszy z~wartościami NaN/Inf (w~tej wersji zbioru nie wystąpiły; kontrola pozostawiona),
+  \item usunięcie 18 kolumn: stałych (m.in.\ cechy \emph{bulk}, zawsze zerowe) oraz zduplikowanych matematycznie
+    (\texttt{Subflow *} równe \texttt{Total *}, wariancja równa kwadratowi odchylenia standardowego),
+  \item usunięcie wierszy z~niemożliwymi wartościami ujemnymi (błąd zegara w~CICFlowMeter),
+  \item zamiana wartości $-1$ w~\texttt{Init Fwd/Bwd Win Bytes} (brak obserwacji, np.\ brak uzgadniania TCP) na 0
+    z~dodatkową flagą \texttt{... Missing},
+  \item usunięcie \emph{wszystkich} wierszy o~identycznych cechach i~różnych etykietach (sprzeczne etykiety),
+  \item usunięcie duplikatów po cechach w~całym zbiorze, aby ten sam przepływ nie trafił jednocześnie do treningu
+    i~testu.
+\end{itemize}
+
+\begin{table}[H]\centering
+  \caption{Kroki czyszczenia danych (cały zbiór CIC-IDS2017).}
+  \label{tab:cleaning}
+  \begin{tabular}{lr}\toprule
+    Krok & Liczba wierszy\\\midrule
+    Wczytane przepływy (8 plików) & 2\,313\,810\\
+    Usunięte: wartości NaN/Inf & 0\\
+    Usunięte: niemożliwe wartości ujemne & 2\,843\\
+    Usunięte: sprzeczne etykiety & 566\\
+    Usunięte: duplikaty & 81\,971\\\midrule
+    \textbf{Zbiór oczyszczony} (61 cech) & \textbf{2\,228\,430}\\
+    \quad w~tym ruch normalny (\texttt{Benign}) & 1\,892\,401\\
+    \quad w~tym DoS Hulk & 172\,554\\
+    \quad w~tym FTP-Patator & 5\,927\\\bottomrule
+  \end{tabular}
+\end{table}
+
+Zakres projektu, zgodny z~planem, obejmuje ruch normalny (\texttt{Benign}) oraz ataki DoS Hulk i~FTP-Patator --
+łącznie 2\,070\,882 przepływy. Atak FTP-Patator stanowi zaledwie 0,29\pct\ tego zbioru.
+
+\subsection{Podział danych}
+
+Podział jest losowy i~warstwowy względem etykiety, w~proporcji 70/15/15\pct\ (ziarno 42), wykonany
+\emph{przed} dopasowaniem jakiegokolwiek kroku pre-processingu (tabela~\ref{tab:split}). Na potrzeby eksperymentów
+przygotowano warianty:
+\begin{itemize}[nosep]
+  \item \textbf{E1} -- podział jak wyżej, wszystkie trzy klasy w~każdym zbiorze;
+  \item \textbf{E2} -- trening autoenkodera wyłącznie na przepływach normalnych ze zbioru uczącego E1
+    (1\,324\,680 przepływów); walidacja i~test jak w~E1, więc E1 i~E2 są oceniane na tych samych \NTest\ przepływach;
+  \item \textbf{E3} -- dla każdego ataku osobno: atak usuwa się ze zbiorów uczącego i~walidacyjnego, a~\emph{wszystkie} jego przepływy przenosi do zbioru testowego. Zbiór testowy E3 zawiera więc
+    \EThreeNDos\ przepływy DoS Hulk (\EThreeNTestDos\ przepływy łącznie) lub \EThreeNFtp\ przepływów FTP-Patator
+    (\EThreeNTestFtp\ łącznie). Las losowy i~autoenkoder są oceniane na identycznych wierszach.
+\end{itemize}
+
+\begin{table}[H]\centering
+  \caption{Podział danych E1/E2 (ziarno 42, warstwowo według etykiety).}
+  \label{tab:split}
+  \begin{tabular}{lrrrr}\toprule
+    Zbiór & Ruch normalny & DoS Hulk & FTP-Patator & Razem\\\midrule
+    Uczący (70\pct)      & 1\,324\,680 & 120\,788 & 4\,149 & 1\,449\,617\\
+    Walidacyjny (15\pct) &   283\,860 &  25\,883 &   889 &   310\,632\\
+    Testowy (15\pct)     &   283\,861 &  25\,883 &   889 &   310\,633\\\bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Ochrona przed wyciekiem danych}
+
+Następujące własności są sprawdzane automatycznie testami (rozdział~\ref{sec:impl}):
+\begin{itemize}[nosep]
+  \item zbiory uczący, walidacyjny i~testowy są rozłączne i~razem pokrywają cały zakres; podział jest deterministyczny,
+  \item każdy krok uczący się z~danych (filtr korelacji, ranking cech, skaler) jest dopasowany wyłącznie do zbioru
+    uczącego, a~transformacja nie zmienia jego parametrów,
+  \item zbiór uczący autoenkodera zawiera wyłącznie ruch normalny,
+  \item w~E3 atak pominięty nie występuje w~zbiorach uczącym i~walidacyjnym, a~wszystkie jego przepływy są w~teście,
+  \item zbiory testowe lasu losowego i~autoenkodera mają identyczne etykiety (te same wiersze),
+  \item liczności podziałów są zgodne z~tabelą~\ref{tab:split}.
+\end{itemize}
+
+% ================================================================ 4
+\section{Pre-processing danych -- ekstrakcja cech}\label{sec:preproc}
+
+Klasa \texttt{Preprocessor} (\texttt{src/data/preprocessing.py}) jest dopasowywana wyłącznie do zbioru uczącego danego
+eksperymentu, a~następnie stosowana do zbiorów walidacyjnego i~testowego:
+\begin{enumerate}[nosep]
+  \item transformacja $\log(1+x)$ wszystkich cech o~rozkładzie z~ciężkim ogonem (wszystkie poza flagami 0/1
+    i~protokołem) -- statystyki przepływów obejmują wiele rzędów wielkości,
+  \item kodowanie \emph{one-hot} pola \texttt{Protocol} (wartości 0, 6, 17),
+  \item usunięcie cech silnie skorelowanych ($|r| > 0{,}95$, korelacja liczona na zbiorze uczącym),
+  \item tylko dla lasu losowego: wybór 30 najważniejszych cech według ważności z~pomocniczego lasu losowego
+    (100 drzew, próbka 200\,000 przepływów uczących, wagi klas zrównoważone). Autoenkoder nie korzysta z~tej selekcji,
+    ponieważ wymaga ona etykiet ataków, których model nienadzorowany nie może znać,
+  \item skalowanie Min-Max do przedziału $[0, 1]$, dopasowane do zbioru uczącego.
+\end{enumerate}
+
+Z~61 cech po czyszczeniu powstają 63 kolumny (po kodowaniu protokołu). Dla lasu losowego filtr korelacji usuwa
+22 kolumny, a~selekcja pozostawia 30 cech; dla autoenkodera usuniętych zostaje 24 kolumny, a~model otrzymuje 39 cech.
+Wartości walidacyjne i~testowe mogą nieznacznie wychodzić poza $[0, 1]$, ponieważ skaler nie widział tych danych --
+jest to zamierzone.
+
+% ================================================================ 5
+\section{Opis metod detekcji}\label{sec:methods}
+
+\subsection{Metoda prosta: las losowy}
+
+Las losowy~\cite{ref:breiman} to zespół drzew decyzyjnych uczonych na próbach bootstrapowych z~losowym podzbiorem
+cech w~każdym węźle. Dla każdego eksperymentu trenowane są dwa modele (\texttt{RandomForestClassifier},
+scikit-learn~\cite{ref:sklearn}, 100 drzew, ziarno 42): \textbf{binarny} (ruch normalny / atak) oraz
+\textbf{wieloklasowy} (ruch normalny / DoS Hulk / FTP-Patator). Jedynym hiperparametrem dobieranym na zbiorze
+walidacyjnym (według makro-F1) jest ważenie klas \texttt{class\_weight} $\in$ \{brak, \texttt{balanced\_subsample}\},
+ze względu na silną nierównowagę klasy FTP-Patator. W~E1 wybrano \texttt{balanced\_subsample} dla modelu binarnego
+i~brak ważenia dla wieloklasowego. Wyniki raportowane są wyłącznie na zbiorze testowym.
+
+\subsection{Metoda zaawansowana: autoenkoder}
+
+Autoenkoder to sieć neuronowa trenowana do odtwarzania własnego wejścia przez warstwę o~małym wymiarze
+(wąskie gardło). Uczony wyłącznie na ruchu
+normalnym, dobrze rekonstruuje przepływy podobne do normalnych, a~źle -- odmienne~\cite{ref:sakurada,ref:chandola}.
+Metoda nie wymaga przykładów ataków, dlatego nadaje się do wykrywania ataków zero-day.
+
+\paragraph{Architektura i~trening.} Sieć gęsta 39 $\rightarrow$ 128 $\rightarrow$ 64 $\rightarrow$ \textbf{32}
+$\rightarrow$ 64 $\rightarrow$ 128 $\rightarrow$ 39 (aktywacje ReLU, wyjście sigmoidalne zgodne ze skalowaniem
+Min-Max), 30\,919 parametrów, TensorFlow/Keras~\cite{ref:tensorflow}. Funkcja straty to błąd średniokwadratowy (MSE),
+optymalizator Adam~\cite{ref:adam} ze współczynnikiem uczenia $10^{-3}$, wsad 512, maksymalnie \AEEpochs\ epok
+z~wczesnym zatrzymaniem (cierpliwość 4) i~zmniejszaniem współczynnika uczenia przy stagnacji. Model uczy się na
+1\,324\,680 przepływach normalnych; walidacja w~trakcie treningu używa wyłącznie przepływów normalnych ze zbioru
+walidacyjnego. Żadna etykieta ataku nie wpływa na trening.
+
+\paragraph{Wynik anomalii.} Z~reszty rekonstrukcji $r = x - \hat{x}$ liczone są dwie miary:
+\begin{itemize}[nosep]
+  \item $\mathrm{MSE}(x) = \lVert r \rVert^2 / 39$ -- zwykły błąd rekonstrukcji,
+  \item kwadrat odległości Mahalanobisa~\cite{ref:mahalanobis} $D(x) = r^{\top} C^{-1} r$ (dalej w~skrócie: odległość
+    Mahalanobisa), gdzie $C$ to macierz kowariancji reszt oszacowana na 300\,000 przepływach normalnych ze zbioru uczącego (z~regularyzacją $10^{-6} I$). Miara uwzględnia, że
+    reszty poszczególnych cech mają różną skalę i~są skorelowane. Jest to miara podstawowa.
+\end{itemize}
+
+\paragraph{Próg.} Przepływ uznaje się za atak, gdy wynik przekracza próg wyznaczony na zbiorze walidacyjnym:
+\begin{itemize}[nosep]
+  \item \textbf{podstawowy (bez nadzoru)}: 99.~percentyl wyniku przepływów normalnych (p99, $\tau = \AEThrPrimary$),
+    co z~założenia daje FPR około 1\pct,
+  \item \textbf{referencyjny (próg wyroczni)}: próg maksymalizujący F1 na walidacji ($\tau = \AEThrOracle$); wymaga
+    etykiet ataków, więc stanowi jedynie górną granicę osiągalnego wyniku.
+\end{itemize}
+Wpływ progu badany jest dodatkowo dla percentyli 90--99,9 (podrozdział~\ref{res:e2}).
+
+\subsection{Strojenie architektury autoenkodera}\label{sec:tuning}
+
+Pierwsza wersja autoenkodera (wąskie gardło 32-16-8, miara MSE) dawała czułość DoS Hulk 0,59 i~F1 0,68 przy progu
+p99. Sprawdzono osiem architektur (25 epok) według ROC-AUC liczonego na zbiorze \emph{walidacyjnym}, osobno dla
+każdego ataku względem ruchu normalnego (tabela~\ref{tab:arch}). AUC nie zależy od progu, dlatego pozwala porównać
+architektury niezależnie od jego doboru.
+
+\begin{table}[H]\centering
+  \caption{Strojenie architektury autoenkodera: ROC-AUC na zbiorze walidacyjnym (MSE / Mahalanobis).}
+  \label{tab:arch}
+  \begin{tabular}{lll}\toprule
+    Koder (dekoder symetryczny) & AUC DoS Hulk & AUC FTP-Patator\\\midrule
+    32-16-8 (wersja początkowa) & 0,972 / 0,976 & 0,802 / 0,899\\
+    64-32-16 & 0,976 / 0,975 & 0,843 / 0,900\\
+    64-32-16-8 & 0,967 / 0,980 & 0,910 / 0,928\\
+    \textbf{128-64-32 (wybrana)} & \textbf{0,980 / 0,983} & 0,938 / \textbf{0,941}\\
+    32-16-4 & 0,964 / 0,971 & 0,950 / 0,932\\
+    48-24-12 & 0,974 / 0,980 & 0,826 / 0,892\\
+    64-32 & 0,978 / 0,981 & 0,861 / 0,894\\
+    128-64-32-16 & 0,977 / 0,983 & 0,884 / 0,919\\\bottomrule
+  \end{tabular}
+\end{table}
+
+Wybrana architektura 128-64-32 ma najwyższe (lub równe najwyższemu) AUC dla DoS Hulk oraz najwyższe AUC miary
+Mahalanobisa dla FTP-Patator. Szeroka sieć rekonstruuje ruch normalny dokładniej, przez co ataki wyraźniej odstają.
+Miara Mahalanobisa zwykle daje niewielką poprawę AUC, choć nie w~każdej konfiguracji. \textbf{Zastrzeżenie metodologiczne:} wybór architektury i~miary korzystał z~etykiet ataków
+na zbiorze walidacyjnym, więc wynik E3 jest w~pewnym stopniu optymistyczny w~stosunku do w~pełni ,,ślepego''
+scenariusza zero-day. Zbiór testowy nie był używany do strojenia.
+
+% ================================================================ 6
+\section{Implementacja -- aplikacja FlowWatch}\label{sec:impl}
+
+FlowWatch to zestaw skryptów w~języku Python realizujących potok z~jednokierunkowym przepływem danych:
+\begin{enumerate}[nosep]
+  \item \texttt{data\_prep.py} -- wczytanie i~czyszczenie danych $\rightarrow$ oczyszczony plik Parquet,
+  \item \texttt{preprocessing.py} -- zakres, podziały i~pre-processing $\rightarrow$ macierze \texttt{.npz} dla
+    każdego eksperymentu,
+  \item \texttt{random\_forest.py}, \texttt{autoencoder.py} -- trening i~ewaluacja $\rightarrow$ modele i~metryki,
+  \item \texttt{evaluate.py} -- ewaluacja bez treningu $\rightarrow$ wyniki dla każdego przepływu (Parquet) oraz tabele
+    wyników (CSV),
+  \item \texttt{visualize.py} -- wykresy i~podsumowanie, generowane wyłącznie z~tabel CSV,
+  \item \texttt{report\_tables.py} -- tabele i~liczby tego sprawozdania, generowane z~tych samych tabel CSV.
+\end{enumerate}
+
+Wykorzystano biblioteki pandas, NumPy, scikit-learn~\cite{ref:sklearn}, TensorFlow/Keras~\cite{ref:tensorflow}
+i~matplotlib. Wersje pakietów są ustalone w~\texttt{requirements.txt}. W~stosunku do planu projekt zrealizowano jako
+skrypty zamiast notatnika Jupyter (łatwiejsze testowanie i~wersjonowanie), a~wykresy wykonano w~matplotlib bez
+biblioteki seaborn.
+
+\paragraph{Ochrona przed nieaktualnymi artefaktami.} Skrypt \texttt{evaluate.py} wczytuje zapisane modele, ocenia nimi
+wszystkie zbiory testowe i~porównuje wynik z~metrykami zapisanymi podczas treningu: macierze pomyłek lasu losowego
+i~autoenkodera muszą być identyczne z~zapisanymi podczas treningu, a~wyniki autoenkodera zgodne z~zapisanymi. Przy niezgodności skrypt przerywa
+działanie i~wskazuje krok potoku do ponownego uruchomienia. Wszystkie wyniki eksperymentów E1--E3 przytoczone w~tym sprawozdaniu przeszły tę kontrolę.
+
+\paragraph{Proweniencja i~odtwarzalność.} Plik \texttt{results/manifest.json} zapisuje identyfikator wersji kodu
+(commit git), wersje Pythona i~pakietów, ziarno oraz sumy SHA-256 wszystkich artefaktów wejściowych, tabel
+i~wykresów. Ponowne uruchomienie ewaluacji i~wizualizacji na tych samych danych daje pliki identyczne bajt po bajcie.
+
+\paragraph{Testy automatyczne.} Zestaw testów (pytest) obejmuje: czyszczenie danych na ręcznie zbudowanej ramce danych, w~której
+znany jest los każdego wiersza; własności podziałów i~pre-processingu (rozdział~\ref{sec:data}); poprawność miar
+względem scikit-learn i~obliczeń ręcznych; niezmienniki wygenerowanych artefaktów (m.in.\ zapisany las losowy musi
+odtworzyć zapisaną macierz pomyłek) oraz zgodność tabel tego sprawozdania z~tabelami wyników.
+
+% ================================================================ 7
+\section{Protokół ewaluacji}\label{sec:protocol}
+
+\begin{itemize}
+  \item \textbf{Miary zależne od progu:} dokładność, precyzja, czułość, F1, FPR oraz czułość osobno dla każdego ataku;
+    dla modelu wieloklasowego dodatkowo dokładność wieloklasowa i~makro-F1. Każda miara ma jawnie określony zakres
+    (podrozdział~\ref{sec:terms}).
+  \item \textbf{Miary niezależne od progu:} ROC-AUC dla wszystkich ataków łącznie oraz dla każdego ataku względem ruchu
+    normalnego; krzywa precyzja--czułość, bardziej miarodajna niż ROC przy niezrównoważonych klasach~\cite{ref:saito}.
+  \item \textbf{Przedziały ufności:} 95\pct\ bootstrap percentylowy~\cite{ref:efron} (1\,000 losowań, ziarno 42) po
+    wierszach zbioru testowego. Wszystkie miary zliczeniowe zależą wyłącznie od tablicy (klasa prawdziwa $\times$
+    predykcja), więc losowanie wierszy ze zwracaniem jest dokładnie równoważne losowaniu wielomianowemu po komórkach
+    tej tablicy. Przedziały opisują zmienność próby testowej, nie losowość treningu (jeden trening, ziarno 42).
+    Gdy liczba zdarzeń wynosi zero (np.\ czułość 0/$n$), przedział bootstrapowy zapada się do $[0; 0]$; jednostronna
+    górna granica 95\pct\ wynosi wtedy około $3/n$ (reguła trzech~\cite{ref:hanley}), tj.\ \RuleOfThreeDos\ dla
+    DoS Hulk i~\RuleOfThreeFtp\ dla FTP-Patator w~E3.
+  \item \textbf{Czas:} czas treningu oraz czas predykcji całego zbioru testowego (CPU, 16 rdzeni).
+  \item \textbf{Zasada:} progi i~hiperparametry dobierane są wyłącznie na zbiorze walidacyjnym; zbiór testowy służy
+    tylko do raportowania.
+\end{itemize}
+
+% ================================================================ 8
+\section{Testy eksperymentalne i~analiza wyników}\label{sec:results}
+
+Zbiór testowy E1/E2 liczy \NTest\ przepływy: \NTestBenign\ normalnych, \NTestDos\ DoS Hulk i~\NTestFtp\ FTP-Patator
+(ataki stanowią \AttackShare).
+
+\subsection{E1 -- las losowy}\label{res:e1}
+
+\begin{table}[H]\centering
+  \caption{E1: las losowy na zbiorze testowym (w~nawiasach 95\pct\ przedział ufności).}
+  \label{tab:e1}
+  \small\input{generated/tab_e1.tex}
+\end{table}
+
+Oba modele osiągają wyniki bliskie 100\pct\ (tabela~\ref{tab:e1}): F1 dla ataku wynosi \RFFone\ \RFFoneCI, a~FPR
+zaledwie \RFFPR. Wśród \NTestBenign\ przepływów normalnych model binarny generuje \RFFalseAlarms\ fałszywych alarmów i~pomija \RFMissed{}
+z~\NTestAttack\ ataków (rysunek~\ref{fig:e1cm}). Czułość dla rzadkiej klasy FTP-Patator (\RFRecallFtp) jest równie
+wysoka jak dla DoS Hulk, lecz z~szerszym przedziałem ufności ze względu na małą liczbę przykładów. Model wieloklasowy
+niemal nie myli ataków między sobą.
+
+\begin{figure}[H]\centering
+  \includegraphics[width=\linewidth]{e1_rf_confusion.png}
+  \caption{E1: macierze pomyłek lasu losowego (binarnego i~wieloklasowego); w~wierszach klasy prawdziwe, odcień
+    oznacza udział w~klasie prawdziwej.}
+  \label{fig:e1cm}
+\end{figure}
+
+Najważniejsze cechy (tabela~\ref{tab:features}, rysunek~\ref{fig:importance}) opisują zmienność długości pakietów
+zwrotnych, maksymalną długość pakietu oraz zmienność czasów między pakietami -- czyli wielkości, którymi DoS Hulk
+i~FTP-Patator najsilniej różnią się od ruchu normalnego.
+
+\begin{table}[H]\centering
+  \caption{E1: dziesięć najważniejszych cech wieloklasowego lasu losowego (średni spadek nieczystości).}
+  \label{tab:features}
+  \small\input{generated/tab_features.tex}
+\end{table}
+
+\begin{figure}[H]\centering
+  \includegraphics[width=0.8\linewidth]{e1_rf_feature_importance.png}
+  \caption{E1: piętnaście najważniejszych cech lasu losowego.}
+  \label{fig:importance}
+\end{figure}
+
+\subsection{E2 -- autoenkoder}\label{res:e2}
+
+Krzywe uczenia (rysunek~\ref{fig:training}) pokazują zbieżność bez przeuczenia: strata walidacyjna na ruchu normalnym
+spada z~$\AEValLossFirst$ po pierwszej epoce do $\AEValLoss$ po \AEEpochs\ epokach, a~krzywe uczenia i~walidacji
+pokrywają się. Wykorzystano pełny limit epok: wczesne zatrzymanie nie zadziałało, ponieważ strata walidacyjna
+wciąż nieznacznie malała przy kolejno zmniejszanym współczynniku uczenia. Trening trwał \AETrainMin\ min.
+
+\begin{figure}[H]\centering
+  \includegraphics[width=0.75\linewidth]{ae_training_curve.png}
+  \caption{Krzywe uczenia autoenkodera (MSE na ruchu normalnym, skala logarytmiczna).}
+  \label{fig:training}
+\end{figure}
+
+\begin{table}[H]\centering
+  \caption{E2: autoenkoder na zbiorze testowym dla obu miar anomalii i~obu progów.}
+  \label{tab:e2}
+  \resizebox{\linewidth}{!}{\input{generated/tab_e2.tex}}
+\end{table}
+
+Przy progu p99 autoenkoder osiąga F1 \AEFone\ (przedział ufności \AEFoneCI) przy FPR \AEFPR\ (tabela~\ref{tab:e2}): wykrywa
+\AERecallDos\ przepływów DoS Hulk, lecz tylko \AERecallFtp\ przepływów FTP-Patator. Próg wyroczni poprawia F1 do
+\AEOracleFone, głównie przez zmniejszenie FPR do \AEOracleFPR. Zwykłe MSE daje przy progu p99 nawet nieco wyższe F1
+(\AEMseFone), a~przewaga miary Mahalanobisa ogranicza się do nieznacznie wyższego ROC-AUC (\AEAUC\ wobec \AEMseAUC);
+w~praktyce obie miary są więc niemal równoważne.
+
+Rozkład wyniku anomalii (rysunek~\ref{fig:e2dist}) wyjaśnia te liczby. Większość ruchu normalnego mieści się w~zakresie około $10^0$--$10^2$.
+DoS Hulk tworzy kilka skupisk: główne powyżej progu (ok.\ $10^3$) oraz skrajne (ok.\ $10^{5}$--$10^{6}$), a~około jedna piąta
+przepływów leży poniżej progu. Przepływy FTP-Patator tworzą natomiast bardzo wąskie skupisko w~okolicy $10^2$ -- powyżej
+większości ruchu normalnego, ale \emph{poniżej} jego górnego ogona, a~więc i~poniżej progu p99.
+
+\begin{figure}[H]\centering
+  \includegraphics[width=\linewidth]{e2_ae_error_distribution.png}
+  \caption{E2: rozkład wyniku anomalii (odległość Mahalanobisa reszty, skala logarytmiczna) według klasy, z~progiem
+    p99 i~progiem wyroczni; wysokość słupka to udział w~danej klasie.}
+  \label{fig:e2dist}
+\end{figure}
+
+\begin{figure}[H]\centering
+  \includegraphics[width=0.6\linewidth]{e2_ae_confusion.png}
+  \caption{E2: macierz pomyłek autoenkodera (próg p99) z~podziałem na typ ataku.}
+  \label{fig:e2cm}
+\end{figure}
+
+\paragraph{Wpływ progu.} Tabela~\ref{tab:sweep} i~rysunek~\ref{fig:sweep} pokazują wyniki dla progów od p90 do p99,9.
+Obniżanie progu zwiększa czułość kosztem precyzji, a~F1 osiąga maksimum około p99,5 (\SwpHalfFone). Zachowanie obu
+ataków jest jednak zupełnie różne. Czułość DoS Hulk maleje łagodnie (\SwpNinetyRecallDos\ przy p90, \SwpHalfRecallDos\
+przy p99,5) i~spada skokowo dopiero przy p99,9 (\SwpTenthRecallDos), bo część przepływów tworzy skupisko tuż nad
+progiem. Czułość FTP-Patator wynosi \SwpNinetyRecallFtp\ przy p90, \SwpNinetyFiveRecallFtp\ przy p95 i~zaledwie
+\SwpNinetySevenRecallFtp\ przy p97 -- niemal całe skupisko przepływów tego ataku mieści się między progami p90 i~p97.
+
+\begin{table}[H]\centering
+  \caption{E2: wpływ progu (percentyl wyniku ruchu normalnego na walidacji) na wyniki testowe, miara Mahalanobisa.}
+  \label{tab:sweep}
+  \small\input{generated/tab_sweep.tex}
+\end{table}
+
+\begin{figure}[H]\centering
+  \includegraphics[width=\linewidth]{e2_ae_threshold_sweep.png}
+  \caption{E2: wpływ progu -- miary dla wszystkich ataków łącznie (lewy panel) i~czułość dla każdego ataku (prawy
+    panel); linia przerywana oznacza próg domyślny p99.}
+  \label{fig:sweep}
+\end{figure}
+
+\paragraph{Ranking niezależny od progu.} ROC-AUC autoenkodera wynosi \AEAUC\ (\AEAUCDos\ dla DoS Hulk i~\AEAUCFtp\
+dla FTP-Patator). Krzywa ROC na osi logarytmicznej (rysunek~\ref{fig:roc}) pokazuje, że około 27\pct\ ataków jest
+wykrywanych już przy FPR $10^{-5}$ (skrajne skupisko DoS Hulk), a~dalszy wzrost czułości wymaga FPR rzędu
+$10^{-3}$--$10^{-2}$. Precyzja pozostaje na poziomie co najmniej 90\pct\ aż do czułości 79,1\pct\ (rysunek~\ref{fig:pr}), czyli
+w~okolicy obu punktów pracy; dalszy wzrost czułości szybko obniża precyzję.
+
+\begin{figure}[H]\centering
+  \begin{minipage}[t]{0.49\linewidth}\centering
+    \includegraphics[width=\linewidth]{e2_ae_roc.png}
+    \caption{E2: krzywa ROC autoenkodera (oś FPR logarytmiczna) z~punktami pracy dla progów p99 i~wyroczni.}
+    \label{fig:roc}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.49\linewidth}\centering
+    \includegraphics[width=\linewidth]{e2_ae_pr_curve.png}
+    \caption{E2: krzywa precyzja--czułość; linia przerywana to udział ataków (klasyfikator losowy).}
+    \label{fig:pr}
+  \end{minipage}
+\end{figure}
+
+\subsection{E3 -- zero-day}\label{res:e3}
+
+W~E3 las losowy trenowany jest bez jednego ataku, a~autoenkoder -- ten sam co w~E2 -- nie widział żadnego ataku.
+Oba modele oceniane są na identycznych wierszach testowych zawierających wszystkie przepływy pominiętego ataku
+(tabela~\ref{tab:e3}).
+
+\begin{table}[H]\centering
+  \caption{E3: wykrywanie ataku nieobecnego w~treningu lasu losowego; te same wiersze testowe dla obu modeli. F1
+    liczone jest dla wszystkich ataków w~zbiorze testowym, łącznie z~atakiem znanym lasowi losowemu.}
+  \label{tab:e3}
+  \resizebox{\linewidth}{!}{\input{generated/tab_e3.tex}}
+\end{table}
+
+\textbf{Las losowy nie wykrywa nieznanego ataku w~ogóle}: czułość wynosi \EThreeRFRecallDos\ zarówno dla DoS Hulk,
+jak i~dla FTP-Patator, a~wszystkie przepływy pominiętego ataku są klasyfikowane jako ruch normalny
+(rysunek~\ref{fig:e3cm}). Co ważniejsze, ROC-AUC lasu losowego dla nieznanego ataku względem ruchu normalnego wynosi
+\EThreeRFAUCDos\ (DoS Hulk) i~\EThreeRFAUCFtp\ (FTP-Patator) -- jest to poziom klasyfikatora losowego
+(rysunek~\ref{fig:e3roc}). Model nie potrafi nawet uszeregować nowego ataku wyżej niż ruchu normalnego, więc żaden
+wybór progu nie poprawiłby wyniku.
+
+Autoenkoder wykrywa \EThreeAERecallDos\ przepływów DoS Hulk (przedział ufności \EThreeAERecallDosCI) przy FPR poniżej
+1\pct\ (AUC \EThreeAEAUCDos). Wynik nieznacznie różni się od E2 (\AERecallDos), ponieważ zbiór testowy E3 zawiera
+wszystkie przepływy DoS Hulk, a~nie tylko ich część testową. Dla FTP-Patator przy progu p99 czułość wynosi tylko \EThreeAERecallFtp\
+(przedział ufności \EThreeAERecallFtpCI), mimo że AUC jest wysokie (\EThreeAEAUCFtp): atak jest dobrze szeregowany, ale -- jak pokazał E2 --
+leży poniżej progu.
+
+Kolumna F1 wymaga ostrożnej interpretacji: dla FTP-Patator jako ataku nieznanego F1 lasu losowego wynosi
+\EThreeRFFoneFtp, ponieważ zbiór testowy zawiera również \NTestDos\ przepływy DoS Hulk, które las losowy zna
+i~wykrywa. Miarą właściwą dla pytania o~atak zero-day jest czułość na ataku nieznanym.
+
+\begin{figure}[H]\centering
+  \includegraphics[width=0.85\linewidth]{e3_zero_day_recall.png}
+  \caption{E3: czułość na ataku nieobecnym w~treningu -- las losowy a~autoenkoder (progi p99 i~wyroczni), z~95\pct\
+    przedziałami ufności.}
+  \label{fig:e3recall}
+\end{figure}
+
+\begin{figure}[H]\centering
+  \includegraphics[width=0.9\linewidth]{e3_confusion.png}
+  \caption{E3: macierze pomyłek lasu losowego (binarnego) i~autoenkodera (p99) dla obu ataków pominiętych
+    w~treningu, na tych samych wierszach testowych.}
+  \label{fig:e3cm}
+\end{figure}
+
+\begin{figure}[H]\centering
+  \includegraphics[width=\linewidth]{e3_roc_rf_vs_ae.png}
+  \caption{E3: krzywe ROC dla nieznanego ataku względem ruchu normalnego. Krzywa lasu losowego pokrywa się
+    z~przekątną (klasyfikator losowy).}
+  \label{fig:e3roc}
+\end{figure}
+
+\subsection{Zestawienie i~czas działania}\label{res:summary}
+
+\begin{table}[H]\centering
+  \caption{Zestawienie wyników: E1/E2 na wspólnym zbiorze testowym oraz czułość na ataku nieznanym w~E3.}
+  \label{tab:summary}
+  \resizebox{\linewidth}{!}{\input{generated/tab_summary.tex}}
+\end{table}
+
+\begin{figure}[H]\centering
+  \includegraphics[width=0.75\linewidth]{e1_vs_e2_recall.png}
+  \caption{Czułość dla każdego ataku na zbiorze testowym E1/E2: las losowy (atak znany z~treningu) a~autoenkoder
+    (bez ataków w~treningu), z~95\pct\ przedziałami ufności.}
+  \label{fig:e1e2}
+\end{figure}
+
+Las losowy uczy się szybciej (\RFTrainS\ s wobec \AETrainS\ s dla autoenkodera), a~przy przetwarzaniu wsadowym całego zbioru testowego
+(16 rdzeni) średni czas przypadający na przepływ jest rzędu mikrosekund (\RFPredictUs\ $\mu$s i~\AEPredictUs\ $\mu$s;
+tabela~\ref{tab:timing}, rysunek~\ref{fig:timing}). Jest to miara przepustowości, a~nie opóźnienia pojedynczej
+predykcji; wskazuje jednak, że oba modele nadają się do analizy dużych wolumenów ruchu.
+
+\begin{table}[H]\centering
+  \caption{Czas treningu i~predykcji (CPU, 16 rdzeni).}
+  \label{tab:timing}
+  \resizebox{\linewidth}{!}{\input{generated/tab_timing.tex}}
+\end{table}
+
+\begin{figure}[H]\centering
+  \includegraphics[width=\linewidth]{timing.png}
+  \caption{Czas treningu i~czas predykcji na przepływ dla E1/E2.}
+  \label{fig:timing}
+\end{figure}
+
+% ================================================================ 9
+\section{Dyskusja}\label{sec:discussion}
+
+\paragraph{Weryfikacja hipotezy.} Dla ataków znanych z~treningu las losowy jest wyraźnie lepszy (F1 \RFFone\ wobec
+\AEFone, przedziały ufności rozłączne) -- autoenkoder traci na braku etykiet. Dla ataku nieznanego sytuacja się
+odwraca: dla DoS Hulk las losowy wykrywa \EThreeRFRecallDos, autoenkoder \EThreeAERecallDos. Hipoteza robocza
+\textbf{potwierdza się dla DoS Hulk}. Dla FTP-Patator żaden model nie wykrywa ataku przy FPR około 1\pct; różnica polega
+na tym, że autoenkoder szereguje ten atak dobrze (AUC \EThreeAEAUCFtp), a~las losowy losowo (AUC \EThreeRFAUCFtp).
+
+\paragraph{FTP-Patator: problem progu, nie rankingu.} Pojedynczy przepływ próby logowania FTP jest krótką, typową sesją
+TCP. Autoenkoder uznaje go za nieco nietypowy -- stąd wynik wyższy niż dla większości ruchu normalnego i~wysokie AUC --
+ale nie bardziej nietypowy niż górny 1\pct\ ruchu normalnego. Wykrycie \SwpNinetyRecallFtp\ tych przepływów wymaga
+progu p90, czyli FPR około \SwpNinetyFPR, co w~praktyce oznaczałoby nieakceptowalną liczbę fałszywych alarmów. Atak
+słownikowy jest widoczny raczej w~\emph{agregacji} wielu przepływów (setki prób logowania z~jednego adresu w~krótkim
+czasie) niż w~statystykach pojedynczego przepływu. Jest to ograniczenie wykrywania punktowego, a~nie samego modelu.
+
+\paragraph{Las losowy a~nowe ataki.} Wynik AUC około 0,50 dla nieznanego ataku pokazuje, że las losowy uczy się granic
+między \emph{znanymi} klasami, a~nie pojęcia ,,nietypowości''. Przepływ nowego typu trafia do liści drzew w~sposób
+niezwiązany z~tym, czy jest atakiem. Klasyfikator nadzorowany sam w~sobie nie zapewnia więc ochrony przed atakami
+zero-day.
+
+\paragraph{Zawyżenie wyników E1.} Wyniki E1 bliskie 100\pct\ są typowe dla CIC-IDS2017: ataki w~tym zbiorze są łatwo
+rozdzielne na podstawie statystyk przepływów, a~zbiór ma znane artefakty~\cite{ref:engelen}. Ponadto podział jest losowy po
+przepływach (po deduplikacji), więc przepływy z~tej samej sesji ataku mogą trafić jednocześnie do zbioru uczącego
+i~testowego. Wnioski o~skuteczności lasu losowego należy więc opierać na E3 i~na klasach mniejszościowych, a~nie na
+samej dokładności z~E1.
+
+\paragraph{Wybór progu jako decyzja operacyjna.} Próg p99 przenosi się na zbiór testowy zgodnie z~założeniem
+(FPR \AEFPR). Próg wyroczni poprawia F1 o~mniej niż 0,02, więc nieznajomość etykiet ataków kosztuje przy tym punkcie
+pracy niewiele. Wybór percentyla jest jednak kompromisem kosztów -- przeoczonego ataku i~fałszywego alarmu -- i~powinien
+wynikać z~wymagań operacyjnych, a~nie z~miary F1.
+
+% ================================================================ 10
+\section{Ograniczenia}\label{sec:limits}
+
+\begin{itemize}
+  \item \textbf{Jedno uruchomienie treningu.} Wyniki pochodzą z~jednego treningu (ziarno 42). Przedziały ufności
+    obejmują zmienność próby testowej, ale nie losowość inicjalizacji i~treningu.
+  \item \textbf{Strojenie z~użyciem etykiet walidacyjnych.} Architekturę autoenkodera i~miarę anomalii wybrano według
+    AUC liczonego na walidacji z~etykietami obu ataków (podrozdział~\ref{sec:tuning}), co czyni wynik E3 nieco
+    optymistycznym.
+  \item \textbf{Wykrywanie punktowe.} Każdy przepływ jest oceniany w~izolacji. Ataki rozłożone na wiele przepływów,
+    z~których każdy wygląda typowo (jak FTP-Patator), są z~założenia trudne do wykrycia.
+  \item \textbf{Dwa typy ataków.} Zakres ograniczono do DoS Hulk i~FTP-Patator zgodnie z~planem. Wnioski
+    o~zero-day dotyczą tych dwóch ataków i~nie muszą przenosić się na inne rodziny (np.\ ataki webowe lub
+    infiltrację).
+  \item \textbf{Jakość zbioru.} CIC-IDS2017 zawiera znane błędy etykietowania i~konstrukcji przepływów~\cite{ref:engelen};
+    czyszczenie usuwa duplikaty, sprzeczne etykiety i~wartości niemożliwe, lecz nie koryguje etykiet.
+  \item \textbf{Podział losowy zamiast czasowego.} Wdrożony system uczyłby się na przeszłości i~działał na przyszłym
+    ruchu; podział czasowy oraz dryf rozkładu ruchu normalnego nie były badane.
+\end{itemize}
+
+% ================================================================ 11
+\section{Podsumowanie i~wnioski końcowe}\label{sec:conclusions}
+
+\begin{enumerate}
+  \item Las losowy wykrywa ataki znane z~treningu niemal bezbłędnie: F1 \RFFone\ \RFFoneCI\ przy FPR \RFFPR, zarówno
+    w~wariancie binarnym, jak i~wieloklasowym. Wynik ten jest częściowo zawyżony przez naturę zbioru CIC-IDS2017
+    i~losowy podział po przepływach.
+  \item Autoenkoder uczony wyłącznie na ruchu normalnym osiąga F1 \AEFone\ (przedział ufności \AEFoneCI) przy FPR \AEFPR\ i~ROC-AUC
+    \AEAUC, bez użycia jakiejkolwiek etykiety ataku w~treningu.
+  \item W~scenariuszu zero-day las losowy nie wykrywa pominiętego ataku (czułość \EThreeRFRecallDos, AUC na poziomie
+    losowym), a~autoenkoder wykrywa \EThreeAERecallDos\ przepływów DoS Hulk przy FPR poniżej 1\pct. Hipoteza robocza
+    potwierdza się dla DoS Hulk.
+  \item FTP-Patator jest dobrze szeregowany przez autoenkoder (AUC \EThreeAEAUCFtp), ale leży poniżej progu p99;
+    wykrycie go z~pojedynczych przepływów wymaga FPR około \SwpNinetyFPR. Praktyczne wykrycie tego ataku wymagałoby cech zagregowanych
+    w~czasie lub po adresie źródłowym.
+  \item Dobór progu jest kluczowy i~powinien być decyzją operacyjną. Próg wyznaczony bez etykiet (p99) przenosi się
+    na zbiór testowy zgodnie z~założeniem i~jest niewiele gorszy od progu wyroczni.
+  \item \textbf{Rekomendacja:} w~systemie IDS warto łączyć oba podejścia warstwowo -- klasyfikator nadzorowany dla znanych
+    ataków (wysoka precyzja i~czułość) oraz autoenkoder jako detektor odchyleń od ruchu normalnego (ochrona przed
+    atakami nowymi) -- z~progiem kalibrowanym okresowo na bieżącym ruchu normalnym i~uzupełnieniem o~cechy
+    agregujące wiele przepływów.
+\end{enumerate}
+
+% ================================================================ aneks
+\appendix
+\section{Odtwarzalność}\label{app:repro}
+
+Wszystkie wyniki można odtworzyć z~katalogu głównego repozytorium (dane z~serwisu Kaggle~\cite{ref:kaggle} należy
+umieścić w~katalogu \texttt{dataset/}). Pełny przebieg \texttt{random\_forest.py} (E1 i~oba warianty E3, po dwa modele i~dwa warianty ważenia klas) trwa
+około 9 minut, a~trening autoenkodera około 5 minut na CPU.
+
+{\footnotesize\begin{verbatim}
+pip install -r requirements-dev.txt
+python -m src.data.data_prep         # czyszczenie
+python -m src.data.preprocessing     # podziały i pre-processing
+python -m src.models.random_forest     # E1, E3 (las losowy)
+python -m src.models.autoencoder       # E2, E3 (autoenkoder)
+python -m src.reporting.evaluate          # ewaluacja + kontrola aktualności -> results/tables/*.csv
+python -m src.reporting.visualize         # wykresy -> results/figures/*.png
+python -m src.reporting.report_tables     # tabele i liczby sprawozdania -> generated/
+python -m pytest                # testy
+cd docs_pl/report/latex && pdflatex report_pl.tex && pdflatex report_pl.tex
+\end{verbatim}}
+
+\paragraph{Mapa artefaktów.}
+\begin{itemize}[nosep]
+  \item Rozdział~\ref{sec:data}: \texttt{dataset/processed/cicids2017\_clean.parquet}, \texttt{dataset/processed/e*/}.
+  \item Rozdział~\ref{sec:preproc}: \texttt{dataset/processed/e*/features.json}.
+  \item Rozdział~\ref{sec:methods}: \texttt{dataset/processed/results/*\_metrics.json}, \texttt{ae\_model.keras}.
+  \item Rozdział~\ref{sec:results}: \texttt{results/tables/*.csv} (miary, przedziały ufności, macierze pomyłek, progi,
+    czas), \texttt{results/figures/*.png}, \texttt{results/summary.md}.
+  \item Proweniencja: \texttt{results/manifest.json}.
+\end{itemize}
+
+Tabele~\ref{tab:e1}, \ref{tab:features} i~\ref{tab:e2}--\ref{tab:timing} oraz wyniki eksperymentów E1--E3
+przytaczane w~tekście pochodzą z~plików w~katalogu \texttt{generated/}, generowanych z~\texttt{results/tables/*.csv};
+test automatyczny kończy się niepowodzeniem, jeśli są one niezgodne z~tabelami wyników. Pozostałe liczby wpisano
+ręcznie: statystyki czyszczenia (tabela~\ref{tab:cleaning}) pochodzą z~jednorazowego uruchomienia funkcji
+czyszczących \texttt{src/data/data\_prep.py}; liczności podziału (tabela~\ref{tab:split}) są sprawdzane testem
+artefaktów; tabela~\ref{tab:arch} oraz wyniki pierwszej wersji autoenkodera (podrozdział~\ref{sec:tuning}) pochodzą z~dziennika
+strojenia w~\texttt{README.md}; liczby cech i~parametrów
+wynikają z~plików \texttt{features.json} i~architektury modelu, a~odczyty z~krzywych ROC i~precyzja--czułość
+(około 27\pct\ ataków przy FPR $10^{-5}$, precyzja co najmniej 90\pct\ do czułości 79,1\pct) obliczono
+z~wyników dla każdego przepływu.
+
+% ================================================================ bibliografia
+\renewcommand{\refname}{Bibliografia}
+\addcontentsline{toc}{section}{Bibliografia}
+\begin{thebibliography}{99}\small
+  \bibitem{ref:sharafaldin} I.~Sharafaldin, A.~H.~Lashkari, A.~A.~Ghorbani, ,,Toward Generating a~New Intrusion
+    Detection Dataset and Intrusion Traffic Characterization'', \emph{Proceedings of the 4th International Conference
+    on Information Systems Security and Privacy (ICISSP)}, 2018, s.~108--116.
+  \bibitem{ref:engelen} G.~Engelen, V.~Rimmer, W.~Joosen, ,,Troubleshooting an Intrusion Detection Dataset: the
+    CICIDS2017 Case Study'', \emph{IEEE Security and Privacy Workshops (SPW)}, 2021, s.~7--12.
+  \bibitem{ref:kaggle} Network Intrusion Dataset -- CIC-IDS2017, Kaggle,
+    \url{https://www.kaggle.com/datasets/chethuhn/network-intrusion-dataset}.
+  \bibitem{ref:breiman} L.~Breiman, ,,Random Forests'', \emph{Machine Learning}, t.~45, nr~1, 2001, s.~5--32.
+  \bibitem{ref:sakurada} M.~Sakurada, T.~Yairi, ,,Anomaly detection using autoencoders with nonlinear dimensionality
+    reduction'', \emph{Proceedings of the MLSDA Workshop}, 2014, s.~4--11.
+  \bibitem{ref:chandola} V.~Chandola, A.~Banerjee, V.~Kumar, ,,Anomaly detection: A~survey'', \emph{ACM Computing
+    Surveys}, t.~41, nr~3, 2009, s.~1--58.
+  \bibitem{ref:mahalanobis} P.~C.~Mahalanobis, ,,On the generalized distance in statistics'', \emph{Proceedings of the
+    National Institute of Sciences of India}, t.~2, nr~1, 1936, s.~49--55.
+  \bibitem{ref:efron} B.~Efron, R.~J.~Tibshirani, \emph{An Introduction to the Bootstrap}, Chapman \& Hall, 1993.
+  \bibitem{ref:hanley} J.~A.~Hanley, A.~Lippman-Hand, ,,If nothing goes wrong, is everything all right? Interpreting
+    zero numerators'', \emph{JAMA}, t.~249, nr~13, 1983, s.~1743--1745.
+  \bibitem{ref:saito} T.~Saito, M.~Rehmsmeier, ,,The precision-recall plot is more informative than the ROC plot when
+    evaluating binary classifiers on imbalanced datasets'', \emph{PLoS ONE}, t.~10, nr~3, 2015, e0118432.
+  \bibitem{ref:adam} D.~P.~Kingma, J.~Ba, ,,Adam: A~Method for Stochastic Optimization'', \emph{International
+    Conference on Learning Representations (ICLR)}, 2015.
+  \bibitem{ref:sklearn} F.~Pedregosa i~in., ,,Scikit-learn: Machine Learning in Python'', \emph{Journal of Machine
+    Learning Research}, t.~12, 2011, s.~2825--2830.
+  \bibitem{ref:tensorflow} M.~Abadi i~in., ,,TensorFlow: A~System for Large-Scale Machine Learning'', \emph{12th USENIX
+    Symposium on Operating Systems Design and Implementation (OSDI)}, 2016, s.~265--283.
+\end{thebibliography}
+
+\end{document}

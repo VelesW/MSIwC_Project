@@ -1,0 +1,16 @@
+% Wygenerowano przez src/reporting/report_tables.py z results/tables/*.csv -- nie edytować ręcznie.
+
+\begin{tabular}{llllrr}\toprule
+Atak nieznany & Model & Czułość nieznanego ataku [przedz. ufn. 95\pct{}] & FPR & F1 (wszystkie ataki) & AUC (nieznany atak / ruch normalny)\\\midrule
+DoS Hulk ($n = 172\,554$) & Las losowy (binarny) & 0,0\pct{} [0,0; 0,0]\pct{} & 0,0004\pct{} & 0,010 & 0,501\\
+ & Las losowy (wieloklasowy) & 0,0\pct{} [0,0; 0,0]\pct{} & 0,0004\pct{} & 0,010 & --\\
+ & Autoenkoder (Mahalanobis, p99) & 82,1\pct{} [81,9; 82,3]\pct{} & 0,9804\pct{} & 0,891 & 0,982\\
+ & Autoenkoder (Mahalanobis, wyrocznia) & 81,0\pct{} [80,9; 81,2]\pct{} & 0,5316\pct{} & 0,888 & 0,982\\
+ & Autoenkoder (MSE, p99) & 83,6\pct{} [83,5; 83,8]\pct{} & 0,9860\pct{} & 0,900 & 0,980\\
+\midrule
+FTP-Patator ($n = 5\,927$) & Las losowy (binarny) & 0,0\pct{} [0,0; 0,0]\pct{} & 0,0070\pct{} & 0,896 & 0,504\\
+ & Las losowy (wieloklasowy) & 0,0\pct{} [0,0; 0,0]\pct{} & 0,0070\pct{} & 0,896 & --\\
+ & Autoenkoder (Mahalanobis, p99) & 0,2\pct{} [0,1; 0,3]\pct{} & 0,9804\pct{} & 0,760 & 0,941\\
+ & Autoenkoder (Mahalanobis, wyrocznia) & 0,0\pct{} [0,0; 0,0]\pct{} & 0,5316\pct{} & 0,772 & 0,941\\
+ & Autoenkoder (MSE, p99) & 0,6\pct{} [0,4; 0,8]\pct{} & 0,9860\pct{} & 0,770 & 0,939\\\bottomrule
+\end{tabular}
