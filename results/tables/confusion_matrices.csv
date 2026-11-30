@@ -1,0 +1,118 @@
+experiment,test_set,holdout,model,variant,true_label,pred_label,count
+E1,e1_e2,,random_forest,binary,Benign,Benign,283840
+E1,e1_e2,,random_forest,binary,Benign,Attack,21
+E1,e1_e2,,random_forest,binary,DoS Hulk,Benign,19
+E1,e1_e2,,random_forest,binary,DoS Hulk,Attack,25864
+E1,e1_e2,,random_forest,binary,FTP-Patator,Benign,1
+E1,e1_e2,,random_forest,binary,FTP-Patator,Attack,888
+E1,e1_e2,,random_forest,multiclass,Benign,Benign,283841
+E1,e1_e2,,random_forest,multiclass,Benign,DoS Hulk,19
+E1,e1_e2,,random_forest,multiclass,Benign,FTP-Patator,1
+E1,e1_e2,,random_forest,multiclass,DoS Hulk,Benign,23
+E1,e1_e2,,random_forest,multiclass,DoS Hulk,DoS Hulk,25860
+E1,e1_e2,,random_forest,multiclass,DoS Hulk,FTP-Patator,0
+E1,e1_e2,,random_forest,multiclass,FTP-Patator,Benign,1
+E1,e1_e2,,random_forest,multiclass,FTP-Patator,DoS Hulk,0
+E1,e1_e2,,random_forest,multiclass,FTP-Patator,FTP-Patator,888
+E2,e1_e2,,autoencoder,mahalanobis_p99,Benign,Benign,281078
+E2,e1_e2,,autoencoder,mahalanobis_p99,Benign,Attack,2783
+E2,e1_e2,,autoencoder,mahalanobis_p99,DoS Hulk,Benign,4673
+E2,e1_e2,,autoencoder,mahalanobis_p99,DoS Hulk,Attack,21210
+E2,e1_e2,,autoencoder,mahalanobis_p99,FTP-Patator,Benign,887
+E2,e1_e2,,autoencoder,mahalanobis_p99,FTP-Patator,Attack,2
+E2,e1_e2,,autoencoder,mahalanobis_oracle,Benign,Benign,282352
+E2,e1_e2,,autoencoder,mahalanobis_oracle,Benign,Attack,1509
+E2,e1_e2,,autoencoder,mahalanobis_oracle,DoS Hulk,Benign,4932
+E2,e1_e2,,autoencoder,mahalanobis_oracle,DoS Hulk,Attack,20951
+E2,e1_e2,,autoencoder,mahalanobis_oracle,FTP-Patator,Benign,889
+E2,e1_e2,,autoencoder,mahalanobis_oracle,FTP-Patator,Attack,0
+E2,e1_e2,,autoencoder,mse_p99,Benign,Benign,281062
+E2,e1_e2,,autoencoder,mse_p99,Benign,Attack,2799
+E2,e1_e2,,autoencoder,mse_p99,DoS Hulk,Benign,4234
+E2,e1_e2,,autoencoder,mse_p99,DoS Hulk,Attack,21649
+E2,e1_e2,,autoencoder,mse_p99,FTP-Patator,Benign,884
+E2,e1_e2,,autoencoder,mse_p99,FTP-Patator,Attack,5
+E2,e1_e2,,autoencoder,mse_oracle,Benign,Benign,282741
+E2,e1_e2,,autoencoder,mse_oracle,Benign,Attack,1120
+E2,e1_e2,,autoencoder,mse_oracle,DoS Hulk,Benign,4924
+E2,e1_e2,,autoencoder,mse_oracle,DoS Hulk,Attack,20959
+E2,e1_e2,,autoencoder,mse_oracle,FTP-Patator,Benign,889
+E2,e1_e2,,autoencoder,mse_oracle,FTP-Patator,Attack,0
+E3,e3_dos_hulk,DoS Hulk,random_forest,binary,Benign,Benign,283860
+E3,e3_dos_hulk,DoS Hulk,random_forest,binary,Benign,Attack,1
+E3,e3_dos_hulk,DoS Hulk,random_forest,binary,DoS Hulk,Benign,172554
+E3,e3_dos_hulk,DoS Hulk,random_forest,binary,DoS Hulk,Attack,0
+E3,e3_dos_hulk,DoS Hulk,random_forest,binary,FTP-Patator,Benign,2
+E3,e3_dos_hulk,DoS Hulk,random_forest,binary,FTP-Patator,Attack,887
+E3,e3_dos_hulk,DoS Hulk,random_forest,multiclass,Benign,Benign,283860
+E3,e3_dos_hulk,DoS Hulk,random_forest,multiclass,Benign,DoS Hulk,0
+E3,e3_dos_hulk,DoS Hulk,random_forest,multiclass,Benign,FTP-Patator,1
+E3,e3_dos_hulk,DoS Hulk,random_forest,multiclass,DoS Hulk,Benign,172554
+E3,e3_dos_hulk,DoS Hulk,random_forest,multiclass,DoS Hulk,DoS Hulk,0
+E3,e3_dos_hulk,DoS Hulk,random_forest,multiclass,DoS Hulk,FTP-Patator,0
+E3,e3_dos_hulk,DoS Hulk,random_forest,multiclass,FTP-Patator,Benign,2
+E3,e3_dos_hulk,DoS Hulk,random_forest,multiclass,FTP-Patator,DoS Hulk,0
+E3,e3_dos_hulk,DoS Hulk,random_forest,multiclass,FTP-Patator,FTP-Patator,887
+E3,e3_dos_hulk,DoS Hulk,autoencoder,mahalanobis_p99,Benign,Benign,281078
+E3,e3_dos_hulk,DoS Hulk,autoencoder,mahalanobis_p99,Benign,Attack,2783
+E3,e3_dos_hulk,DoS Hulk,autoencoder,mahalanobis_p99,DoS Hulk,Benign,30929
+E3,e3_dos_hulk,DoS Hulk,autoencoder,mahalanobis_p99,DoS Hulk,Attack,141625
+E3,e3_dos_hulk,DoS Hulk,autoencoder,mahalanobis_p99,FTP-Patator,Benign,887
+E3,e3_dos_hulk,DoS Hulk,autoencoder,mahalanobis_p99,FTP-Patator,Attack,2
+E3,e3_dos_hulk,DoS Hulk,autoencoder,mahalanobis_oracle,Benign,Benign,282352
+E3,e3_dos_hulk,DoS Hulk,autoencoder,mahalanobis_oracle,Benign,Attack,1509
+E3,e3_dos_hulk,DoS Hulk,autoencoder,mahalanobis_oracle,DoS Hulk,Benign,32709
+E3,e3_dos_hulk,DoS Hulk,autoencoder,mahalanobis_oracle,DoS Hulk,Attack,139845
+E3,e3_dos_hulk,DoS Hulk,autoencoder,mahalanobis_oracle,FTP-Patator,Benign,889
+E3,e3_dos_hulk,DoS Hulk,autoencoder,mahalanobis_oracle,FTP-Patator,Attack,0
+E3,e3_dos_hulk,DoS Hulk,autoencoder,mse_p99,Benign,Benign,281062
+E3,e3_dos_hulk,DoS Hulk,autoencoder,mse_p99,Benign,Attack,2799
+E3,e3_dos_hulk,DoS Hulk,autoencoder,mse_p99,DoS Hulk,Benign,28224
+E3,e3_dos_hulk,DoS Hulk,autoencoder,mse_p99,DoS Hulk,Attack,144330
+E3,e3_dos_hulk,DoS Hulk,autoencoder,mse_p99,FTP-Patator,Benign,884
+E3,e3_dos_hulk,DoS Hulk,autoencoder,mse_p99,FTP-Patator,Attack,5
+E3,e3_dos_hulk,DoS Hulk,autoencoder,mse_oracle,Benign,Benign,282741
+E3,e3_dos_hulk,DoS Hulk,autoencoder,mse_oracle,Benign,Attack,1120
+E3,e3_dos_hulk,DoS Hulk,autoencoder,mse_oracle,DoS Hulk,Benign,32808
+E3,e3_dos_hulk,DoS Hulk,autoencoder,mse_oracle,DoS Hulk,Attack,139746
+E3,e3_dos_hulk,DoS Hulk,autoencoder,mse_oracle,FTP-Patator,Benign,889
+E3,e3_dos_hulk,DoS Hulk,autoencoder,mse_oracle,FTP-Patator,Attack,0
+E3,e3_ftp-patator,FTP-Patator,random_forest,binary,Benign,Benign,283841
+E3,e3_ftp-patator,FTP-Patator,random_forest,binary,Benign,Attack,20
+E3,e3_ftp-patator,FTP-Patator,random_forest,binary,DoS Hulk,Benign,28
+E3,e3_ftp-patator,FTP-Patator,random_forest,binary,DoS Hulk,Attack,25855
+E3,e3_ftp-patator,FTP-Patator,random_forest,binary,FTP-Patator,Benign,5927
+E3,e3_ftp-patator,FTP-Patator,random_forest,binary,FTP-Patator,Attack,0
+E3,e3_ftp-patator,FTP-Patator,random_forest,multiclass,Benign,Benign,283841
+E3,e3_ftp-patator,FTP-Patator,random_forest,multiclass,Benign,DoS Hulk,20
+E3,e3_ftp-patator,FTP-Patator,random_forest,multiclass,Benign,FTP-Patator,0
+E3,e3_ftp-patator,FTP-Patator,random_forest,multiclass,DoS Hulk,Benign,28
+E3,e3_ftp-patator,FTP-Patator,random_forest,multiclass,DoS Hulk,DoS Hulk,25855
+E3,e3_ftp-patator,FTP-Patator,random_forest,multiclass,DoS Hulk,FTP-Patator,0
+E3,e3_ftp-patator,FTP-Patator,random_forest,multiclass,FTP-Patator,Benign,5927
+E3,e3_ftp-patator,FTP-Patator,random_forest,multiclass,FTP-Patator,DoS Hulk,0
+E3,e3_ftp-patator,FTP-Patator,random_forest,multiclass,FTP-Patator,FTP-Patator,0
+E3,e3_ftp-patator,FTP-Patator,autoencoder,mahalanobis_p99,Benign,Benign,281078
+E3,e3_ftp-patator,FTP-Patator,autoencoder,mahalanobis_p99,Benign,Attack,2783
+E3,e3_ftp-patator,FTP-Patator,autoencoder,mahalanobis_p99,DoS Hulk,Benign,4673
+E3,e3_ftp-patator,FTP-Patator,autoencoder,mahalanobis_p99,DoS Hulk,Attack,21210
+E3,e3_ftp-patator,FTP-Patator,autoencoder,mahalanobis_p99,FTP-Patator,Benign,5916
+E3,e3_ftp-patator,FTP-Patator,autoencoder,mahalanobis_p99,FTP-Patator,Attack,11
+E3,e3_ftp-patator,FTP-Patator,autoencoder,mahalanobis_oracle,Benign,Benign,282352
+E3,e3_ftp-patator,FTP-Patator,autoencoder,mahalanobis_oracle,Benign,Attack,1509
+E3,e3_ftp-patator,FTP-Patator,autoencoder,mahalanobis_oracle,DoS Hulk,Benign,4932
+E3,e3_ftp-patator,FTP-Patator,autoencoder,mahalanobis_oracle,DoS Hulk,Attack,20951
+E3,e3_ftp-patator,FTP-Patator,autoencoder,mahalanobis_oracle,FTP-Patator,Benign,5927
+E3,e3_ftp-patator,FTP-Patator,autoencoder,mahalanobis_oracle,FTP-Patator,Attack,0
+E3,e3_ftp-patator,FTP-Patator,autoencoder,mse_p99,Benign,Benign,281062
+E3,e3_ftp-patator,FTP-Patator,autoencoder,mse_p99,Benign,Attack,2799
+E3,e3_ftp-patator,FTP-Patator,autoencoder,mse_p99,DoS Hulk,Benign,4234
+E3,e3_ftp-patator,FTP-Patator,autoencoder,mse_p99,DoS Hulk,Attack,21649
+E3,e3_ftp-patator,FTP-Patator,autoencoder,mse_p99,FTP-Patator,Benign,5891
+E3,e3_ftp-patator,FTP-Patator,autoencoder,mse_p99,FTP-Patator,Attack,36
+E3,e3_ftp-patator,FTP-Patator,autoencoder,mse_oracle,Benign,Benign,282741
+E3,e3_ftp-patator,FTP-Patator,autoencoder,mse_oracle,Benign,Attack,1120
+E3,e3_ftp-patator,FTP-Patator,autoencoder,mse_oracle,DoS Hulk,Benign,4924
+E3,e3_ftp-patator,FTP-Patator,autoencoder,mse_oracle,DoS Hulk,Attack,20959
+E3,e3_ftp-patator,FTP-Patator,autoencoder,mse_oracle,FTP-Patator,Benign,5927
+E3,e3_ftp-patator,FTP-Patator,autoencoder,mse_oracle,FTP-Patator,Attack,0

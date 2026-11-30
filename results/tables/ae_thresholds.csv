@@ -1,0 +1,17 @@
+score,threshold_name,value,rule,is_primary_score
+mahalanobis,p90,64.98405456542969,90th percentile of benign validation score,True
+mahalanobis,p95,114.52094268798828,95th percentile of benign validation score,True
+mahalanobis,p97,175.28646850585938,97th percentile of benign validation score,True
+mahalanobis,p98,233.32334899902344,98th percentile of benign validation score,True
+mahalanobis,p99,363.71612548828125,99th percentile of benign validation score,True
+mahalanobis,p99.5,572.2609252929688,99.5th percentile of benign validation score,True
+mahalanobis,p99.9,1414.772216796875,99.9th percentile of benign validation score,True
+mahalanobis,oracle,531.6063407674151,maximizes F1 on validation (uses attack labels; upper bound),True
+mse,p90,9.25066924537532e-05,90th percentile of benign validation score,False
+mse,p95,0.00015718406939413399,95th percentile of benign validation score,False
+mse,p97,0.00023375489399768412,97th percentile of benign validation score,False
+mse,p98,0.0003040173032786697,98th percentile of benign validation score,False
+mse,p99,0.0004591432516463101,99th percentile of benign validation score,False
+mse,p99.5,0.0006915316334925592,99.5th percentile of benign validation score,False
+mse,p99.9,0.025667043402791023,99.9th percentile of benign validation score,False
+mse,oracle,0.0007773904555427329,maximizes F1 on validation (uses attack labels; upper bound),False

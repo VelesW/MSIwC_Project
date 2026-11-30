@@ -1,0 +1,64 @@
+{
+  "generator": "src/evaluate.py",
+  "git": {
+    "commit": "2ac24e2b2bced2ad0d6a55e49388400a1c976874",
+    "dirty": true
+  },
+  "python": "3.12.13",
+  "packages": {
+    "numpy": "2.5.4",
+    "pandas": "3.1.1",
+    "pyarrow": "26.0.1",
+    "scikit-learn": "1.9.1",
+    "joblib": "1.6.0",
+    "tensorflow": "2.21.0",
+    "keras": "3.15.1",
+    "matplotlib": "3.11.2"
+  },
+  "seed": 42,
+  "bootstrap_resamples": 1000,
+  "inputs": {
+    "dataset/processed/e1_rf/test.npz": "efc90608d60c38f1331a4907a2682f4399d1236c2ef661f9e04b1e8e52aa689c",
+    "dataset/processed/e2_ae/test.npz": "e956ed452af3a4b4940afeb10102f6cfe42f4da6240b820decdfef44a0cee0f0",
+    "dataset/processed/e3_dos_hulk_ae/test.npz": "728817961b42e9a62bc8fc60ba04d50efe045c792950b6731da168f27760fa5b",
+    "dataset/processed/e3_dos_hulk_rf/test.npz": "4cfeb58b2d7df660d6142409e516bc694c647c1af20c923fe7b1fbb7a9ff7646",
+    "dataset/processed/e3_ftp-patator_ae/test.npz": "f63ca29a2a42bb0691455e48fc25e276ca3044db3616edceb919ec8e0490733a",
+    "dataset/processed/e3_ftp-patator_rf/test.npz": "4ffe4e6257ee62b2e3b1305fdfcf84c68b2b0eb923fdd35f397aaefae010df2a",
+    "dataset/processed/results/ae_metrics.json": "3a21be3de99fd94d53e61dfaf30f7ff8959e97caf5dc4b91190e236a49241e2f",
+    "dataset/processed/results/ae_model.keras": "34bd253d4de5fe3a26cb39c1ae38380b3ec66a297af876f288ba48fcf111d53c",
+    "dataset/processed/results/ae_residual_precision.npy": "264b234038ede9bbb95bade80fe8bcca8f805ec4b52abfd3d733c966fd22952a",
+    "dataset/processed/results/ae_test_errors.npz": "f68f734ca9b52804b79742c532ee8192e82835fca1685c071c8bbdd5328aaf24",
+    "dataset/processed/results/e1_rf_metrics.json": "1dccf6229039aae5e9275a014de4ee86f0d9fa9ebd2471ccd4f0fb326e0f4536",
+    "dataset/processed/results/e1_rf_models.joblib": "e538d1ea982ac70cdf282847763609be2530d358f702cf1f2cf84da0ebc020da",
+    "dataset/processed/results/e3_dos_hulk_rf_metrics.json": "be39a64f26717afa802fecd1e60bc41ca1e35a2ae48171773f692a317156b9d6",
+    "dataset/processed/results/e3_dos_hulk_rf_models.joblib": "e6f744a10b7ae74fd5b5c00edd02b05f5e0ba99a3dcbb1e6cda63a46628890fc",
+    "dataset/processed/results/e3_ftp-patator_rf_metrics.json": "d88f4db4925773994b186786ce147f9259c686f975259884a770fb03db207b2b",
+    "dataset/processed/results/e3_ftp-patator_rf_models.joblib": "520b14c2e1a9cf5eb729a20e9641522491ff96742b72f4fe3fe73b5f66644b2e"
+  },
+  "tables": {
+    "results/tables/ae_thresholds.csv": "f7ea244b3af751a3b58ba316196836080ffb7552071295d733b0578cf817898d",
+    "results/tables/ae_training_history.csv": "90ce02b8b532ebc90966acd6b786b73c2532c5279b0ef50c594399d28f0318f0",
+    "results/tables/confusion_matrices.csv": "565bebeb6a6b4d1192a8cda54f80c1e2216dd318033b616ea33ca8ad2c6b354b",
+    "results/tables/e2_threshold_sweep.csv": "98b463ad68b1be1b2881cab4202bea2ec6f5dea6883274b9e87b9f06538b4211",
+    "results/tables/e3_zero_day.csv": "e44b727db858e5fb29c22d07318bade71e25856d7c41b0f61fe31cda57b200b0",
+    "results/tables/metrics.csv": "25abfb2439eab2c0a1f7dddb1a8cd94cbc85b2ede952270866f048519114654a",
+    "results/tables/rf_feature_importance.csv": "76a198c4662d79c648ff031b065fec94834d1ab01cfe87864e521c68013cb8e1",
+    "results/tables/summary.csv": "47084219cc4d497658b74dec88b4f9bd8a444e58e24a3ce26d1aeb53f133bace",
+    "results/tables/timing.csv": "c120479276427c13e727ebbf8e3b3d8d8867283d7383e0277cada4bc9f511c12"
+  },
+  "figures": {
+    "results/figures/ae_training_curve.png": "71253ebcbfda08b5f01407757c097fb925097154a0497b3c25d0f867d0d2749f",
+    "results/figures/e1_rf_confusion.png": "c591164907cdfc222eb171ff15d8676552331666a210903a761e476ff823b8a5",
+    "results/figures/e1_rf_feature_importance.png": "871eb0c4846e8fd8fe19bd2db26c1acebf20fec9143974cf1e263d12181a94c1",
+    "results/figures/e1_vs_e2_recall.png": "70149f9feb612ff6d9fa663a918a595be20d7047f93fe7d26fd57b84b78407eb",
+    "results/figures/e2_ae_confusion.png": "f47aab3c4a8011fd31fe8374b356d5c65fb81314b82086f0aa2d74787dd9ed16",
+    "results/figures/e2_ae_error_distribution.png": "ffb6a94a6958ffddafd0ab1e3fdcf4993296d293b902cf2b1afa2c86aa4d746b",
+    "results/figures/e2_ae_pr_curve.png": "7a5b0a56d9cc82ca1c9fa28781dd7594b19264c257d84e3a8692888fe9bed54a",
+    "results/figures/e2_ae_roc.png": "de407475cecbcac0ac3190e327862c30e26ad5ea8cb0dcef8f0e604fdbabe29a",
+    "results/figures/e2_ae_threshold_sweep.png": "0ea03bf4cdc8c1a32c7bebb3a23877420cd323ed3d03008d7fe3bf09eb4f85b6",
+    "results/figures/e3_confusion.png": "b50a181393b829bdff014567ab105984dbaefc6de07ace593bc93a5e9c40e6f9",
+    "results/figures/e3_roc_rf_vs_ae.png": "4d903da1dae440251b99fa2de811c2fc7218237563e527928630de8d62656cdf",
+    "results/figures/e3_zero_day_recall.png": "b79cb537cf4773d58d09fbdcf6a2ad958d1e9088f93234be9c4b27db870986f9",
+    "results/figures/timing.png": "87b7aa6f066c7d4e040bf848fa612c00a153254bf67bb7838d7153ad49e39e9f"
+  }
+}

@@ -1,0 +1,91 @@
+experiment,rf_run,rank,feature,importance
+E1,e1_rf,1,Bwd Packet Length Std,0.18115842111753483
+E1,e1_rf,2,Packet Length Max,0.15878702044791415
+E1,e1_rf,3,Fwd IAT Std,0.12594515013649535
+E1,e1_rf,4,Idle Mean,0.07459259298155842
+E1,e1_rf,5,Flow IAT Std,0.07164052775283276
+E1,e1_rf,6,Bwd Packets Length Total,0.0561914685411195
+E1,e1_rf,7,Bwd Packets/s,0.03638827956750331
+E1,e1_rf,8,Fwd IAT Total,0.030830971514742764
+E1,e1_rf,9,Init Bwd Win Bytes,0.025860220669450647
+E1,e1_rf,10,Fwd Packets Length Total,0.023432884477860964
+E1,e1_rf,11,Total Backward Packets,0.023373856016212682
+E1,e1_rf,12,Bwd Header Length,0.022608955805681022
+E1,e1_rf,13,Init Fwd Win Bytes,0.022027101456725744
+E1,e1_rf,14,Fwd Header Length,0.020674408449205223
+E1,e1_rf,15,FIN Flag Count,0.01907567959758917
+E1,e1_rf,16,Fwd Packet Length Std,0.018806621451898764
+E1,e1_rf,17,Flow Duration,0.016624241874386127
+E1,e1_rf,18,Fwd Packet Length Mean,0.012837521369370867
+E1,e1_rf,19,Total Fwd Packets,0.011838914836868062
+E1,e1_rf,20,Fwd Act Data Packets,0.00950389635393628
+E1,e1_rf,21,Active Mean,0.008558264936723252
+E1,e1_rf,22,Fwd IAT Min,0.00830627795314923
+E1,e1_rf,23,Flow Bytes/s,0.008091072798408554
+E1,e1_rf,24,Bwd IAT Min,0.004353590660491923
+E1,e1_rf,25,Bwd IAT Total,0.002597690088815179
+E1,e1_rf,26,Fwd Packet Length Min,0.0017485534282442585
+E1,e1_rf,27,Fwd Seg Size Min,0.0014069161734871667
+E1,e1_rf,28,Fwd PSH Flags,0.00112110087445758
+E1,e1_rf,29,Bwd Packet Length Min,0.0010726932868255978
+E1,e1_rf,30,Init Bwd Win Bytes Missing,0.0005451053805108215
+E3,e3_dos_hulk_rf,1,Fwd Packet Length Mean,0.2452948267701931
+E3,e3_dos_hulk_rf,2,Fwd Packet Length Std,0.17388090385777713
+E3,e3_dos_hulk_rf,3,Fwd Packets Length Total,0.05755766323126174
+E3,e3_dos_hulk_rf,4,Bwd Header Length,0.05211456836659515
+E3,e3_dos_hulk_rf,5,Fwd Packet Length Min,0.04127612305600731
+E3,e3_dos_hulk_rf,6,Bwd Packets Length Total,0.04038875034028292
+E3,e3_dos_hulk_rf,7,Bwd Packet Length Min,0.03981139403715711
+E3,e3_dos_hulk_rf,8,Fwd Seg Size Min,0.03635799714463459
+E3,e3_dos_hulk_rf,9,Init Fwd Win Bytes,0.03275308079349961
+E3,e3_dos_hulk_rf,10,Fwd IAT Total,0.029269321466988428
+E3,e3_dos_hulk_rf,11,Fwd PSH Flags,0.027353550976914588
+E3,e3_dos_hulk_rf,12,Bwd Packets/s,0.026088124933780866
+E3,e3_dos_hulk_rf,13,Bwd Packet Length Std,0.024342786954507104
+E3,e3_dos_hulk_rf,14,Fwd Header Length,0.02082296640136661
+E3,e3_dos_hulk_rf,15,Init Bwd Win Bytes,0.017652871496006292
+E3,e3_dos_hulk_rf,16,Flow Bytes/s,0.017261312045443938
+E3,e3_dos_hulk_rf,17,Init Bwd Win Bytes Missing,0.01698805364478276
+E3,e3_dos_hulk_rf,18,Flow IAT Std,0.01623136031799371
+E3,e3_dos_hulk_rf,19,Fwd IAT Min,0.01390697128404765
+E3,e3_dos_hulk_rf,20,Fwd IAT Std,0.012794593587391464
+E3,e3_dos_hulk_rf,21,Total Fwd Packets,0.012228538941614055
+E3,e3_dos_hulk_rf,22,Fwd Act Data Packets,0.011047576790349822
+E3,e3_dos_hulk_rf,23,Flow Duration,0.009657489643949461
+E3,e3_dos_hulk_rf,24,Total Backward Packets,0.009618727258033984
+E3,e3_dos_hulk_rf,25,Bwd IAT Std,0.006228664683118802
+E3,e3_dos_hulk_rf,26,Bwd IAT Total,0.004245310789034888
+E3,e3_dos_hulk_rf,27,Active Mean,0.0022136300901302274
+E3,e3_dos_hulk_rf,28,ACK Flag Count,0.002168982599073031
+E3,e3_dos_hulk_rf,29,Down/Up Ratio,0.00032720224065974844
+E3,e3_dos_hulk_rf,30,Bwd IAT Min,0.00011665625740395566
+E3,e3_ftp-patator_rf,1,Bwd Packet Length Std,0.2175588861891478
+E3,e3_ftp-patator_rf,2,Packet Length Max,0.1525929899819508
+E3,e3_ftp-patator_rf,3,Fwd IAT Std,0.08540440701597125
+E3,e3_ftp-patator_rf,4,Idle Mean,0.08523976048508372
+E3,e3_ftp-patator_rf,5,Bwd Packets Length Total,0.064467397254419
+E3,e3_ftp-patator_rf,6,Flow IAT Std,0.04752000924628946
+E3,e3_ftp-patator_rf,7,Bwd Packets/s,0.04639699094290883
+E3,e3_ftp-patator_rf,8,Fwd IAT Total,0.034998301006165855
+E3,e3_ftp-patator_rf,9,Total Backward Packets,0.031782294008776225
+E3,e3_ftp-patator_rf,10,Fwd Packet Length Std,0.0213110497794386
+E3,e3_ftp-patator_rf,11,Init Fwd Win Bytes,0.021094614200470093
+E3,e3_ftp-patator_rf,12,Flow Duration,0.01947366090611154
+E3,e3_ftp-patator_rf,13,FIN Flag Count,0.019353257403819355
+E3,e3_ftp-patator_rf,14,Fwd Header Length,0.01878613824620244
+E3,e3_ftp-patator_rf,15,Total Fwd Packets,0.01876869260633608
+E3,e3_ftp-patator_rf,16,Bwd Header Length,0.01853858952158913
+E3,e3_ftp-patator_rf,17,Init Bwd Win Bytes,0.018475494285884138
+E3,e3_ftp-patator_rf,18,Fwd Packets Length Total,0.018168596758524013
+E3,e3_ftp-patator_rf,19,Active Mean,0.014099766121597364
+E3,e3_ftp-patator_rf,20,Flow Bytes/s,0.011007151493206023
+E3,e3_ftp-patator_rf,21,Fwd Packet Length Mean,0.0077282215305017185
+E3,e3_ftp-patator_rf,22,Fwd Act Data Packets,0.006189684556124063
+E3,e3_ftp-patator_rf,23,Fwd IAT Min,0.006071653550013078
+E3,e3_ftp-patator_rf,24,Flow IAT Min,0.005384330151873384
+E3,e3_ftp-patator_rf,25,Bwd IAT Min,0.002429104084941625
+E3,e3_ftp-patator_rf,26,Down/Up Ratio,0.0023226927733252327
+E3,e3_ftp-patator_rf,27,Bwd IAT Total,0.0017786270784183335
+E3,e3_ftp-patator_rf,28,Fwd Packet Length Min,0.0012377928776057812
+E3,e3_ftp-patator_rf,29,Bwd Packet Length Min,0.0010089249328526298
+E3,e3_ftp-patator_rf,30,PSH Flag Count,0.0008109210104523071

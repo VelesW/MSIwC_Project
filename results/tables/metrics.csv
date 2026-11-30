@@ -1,0 +1,205 @@
+experiment,test_set,holdout,model,variant,scope,metric,value,ci95_low,ci95_high,support,n_test
+E1,e1_e2,,random_forest,binary,all_flows,accuracy,0.9998680114475925,0.9998229421857948,0.9999066422434191,310633,310633
+E1,e1_e2,,random_forest,binary,attack,precision,0.9992156276846076,0.9988749380820576,0.9995509360162057,26772,310633
+E1,e1_e2,,random_forest,binary,attack,recall,0.9992529508441655,0.9988913443534715,0.9995512945065225,26772,310633
+E1,e1_e2,,random_forest,binary,attack,f1,0.9992342889158651,0.9989786575862659,0.9994584834167926,26772,310633
+E1,e1_e2,,random_forest,binary,benign,fpr,7.397987042954122e-05,4.230179956068564e-05,0.00010574429446323774,283861,310633
+E1,e1_e2,,random_forest,binary,DoS Hulk,recall,0.999265927442723,0.9989159576479485,0.9995747403424964,25883,310633
+E1,e1_e2,,random_forest,binary,FTP-Patator,recall,0.9988751406074241,0.996487016481299,1.0,889,310633
+E1,e1_e2,,random_forest,binary,all_flows,roc_auc,0.9999995525379227,,,310633,310633
+E1,e1_e2,,random_forest,binary,DoS Hulk,roc_auc_vs_benign,0.9999995916797544,,,25883,310633
+E1,e1_e2,,random_forest,binary,FTP-Patator,roc_auc_vs_benign,0.9999984129338418,,,889,310633
+E1,e1_e2,,random_forest,multiclass,all_flows,accuracy,0.9998583537486359,0.9998165037198237,0.999900203777448,310633,310633
+E1,e1_e2,,random_forest,multiclass,attack,precision,0.9992528392109982,0.9989030218522501,0.9995560585897432,26772,310633
+E1,e1_e2,,random_forest,multiclass,attack,recall,0.9991035410129987,0.998706413035741,0.9994362539287415,26772,310633
+E1,e1_e2,,random_forest,multiclass,attack,f1,0.9991781845349271,0.9989295130636799,0.9994200127394076,26772,310633
+E1,e1_e2,,random_forest,multiclass,benign,fpr,7.045701945670592e-05,4.213065624098424e-05,0.00010232456787681138,283861,310633
+E1,e1_e2,,random_forest,multiclass,DoS Hulk,recall,0.9991113858517173,0.9986998199378413,0.999421997051923,25883,310633
+E1,e1_e2,,random_forest,multiclass,FTP-Patator,recall,0.9988751406074241,0.9965595342799061,1.0,889,310633
+E1,e1_e2,,random_forest,multiclass,all_flows,accuracy_multiclass,0.9998583537486359,0.9998165037198237,0.999900203777448,310633,310633
+E1,e1_e2,,random_forest,multiclass,all_flows,f1_macro,0.9993287441271027,0.9987452413562519,0.9997544152815102,310633,310633
+E1,e1_e2,,random_forest,multiclass,Benign,class_precision,0.9999154527680412,0.9998768480364763,0.9999471477070105,283861,310633
+E1,e1_e2,,random_forest,multiclass,Benign,class_recall,0.9999295429805433,0.9998976754321232,0.999957869343759,283861,310633
+E1,e1_e2,,random_forest,multiclass,Benign,class_f1,0.9999224978246548,0.9998996016917278,0.9999453769278273,283861,310633
+E1,e1_e2,,random_forest,multiclass,DoS Hulk,class_precision,0.9992658139804474,0.998883569796889,0.9995778882008103,25883,310633
+E1,e1_e2,,random_forest,multiclass,DoS Hulk,class_recall,0.9991113858517173,0.9986998199378413,0.999421997051923,25883,310633
+E1,e1_e2,,random_forest,multiclass,DoS Hulk,class_f1,0.9991885939492292,0.9989390472931985,0.9994195978579407,25883,310633
+E1,e1_e2,,random_forest,multiclass,FTP-Patator,class_precision,0.9988751406074241,0.9965475569500799,1.0,889,310633
+E1,e1_e2,,random_forest,multiclass,FTP-Patator,class_recall,0.9988751406074241,0.9965595342799061,1.0,889,310633
+E1,e1_e2,,random_forest,multiclass,FTP-Patator,class_f1,0.9988751406074241,0.9971509971509971,1.0,889,310633
+E2,e1_e2,,autoencoder,mahalanobis_p99,all_flows,accuracy,0.9731419392015659,0.972572054482299,0.9737441772123374,310633,310633
+E2,e1_e2,,autoencoder,mahalanobis_p99,attack,precision,0.884017503646593,0.879979609206612,0.8879950550164077,26772,310633
+E2,e1_e2,,autoencoder,mahalanobis_p99,attack,recall,0.7923203346780218,0.7875863519783487,0.7972292098243623,26772,310633
+E2,e1_e2,,autoencoder,mahalanobis_p99,attack,f1,0.8356609608604014,0.8323430017022296,0.839181435751871,26772,310633
+E2,e1_e2,,autoencoder,mahalanobis_p99,benign,fpr,0.00980409425740063,0.009446151400108755,0.010176658278506997,283861,310633
+E2,e1_e2,,autoencoder,mahalanobis_p99,DoS Hulk,recall,0.819456786307615,0.8149475504952443,0.8240804331424435,25883,310633
+E2,e1_e2,,autoencoder,mahalanobis_p99,FTP-Patator,recall,0.0022497187851518562,0.0,0.005656108597285068,889,310633
+E2,e1_e2,,autoencoder,mahalanobis_p99,all_flows,roc_auc,0.9815034579524574,,,310633,310633
+E2,e1_e2,,autoencoder,mahalanobis_p99,DoS Hulk,roc_auc_vs_benign,0.9828940817243278,,,25883,310633
+E2,e1_e2,,autoencoder,mahalanobis_p99,FTP-Patator,roc_auc_vs_benign,0.9410158144346611,,,889,310633
+E2,e1_e2,,autoencoder,mahalanobis_oracle,all_flows,accuracy,0.9764030222159268,0.9758780457968085,0.9769535915372803,310633,310633
+E2,e1_e2,,autoencoder,mahalanobis_oracle,attack,precision,0.9328138913624221,0.9297038400598137,0.9358043915624714,26772,310633
+E2,e1_e2,,autoencoder,mahalanobis_oracle,attack,recall,0.7825713431943822,0.7776288173853714,0.787636497955022,26772,310633
+E2,e1_e2,,autoencoder,mahalanobis_oracle,attack,f1,0.8511130971725707,0.8479136252346084,0.8543730500495144,26772,310633
+E2,e1_e2,,autoencoder,mahalanobis_oracle,benign,fpr,0.005315982118008462,0.005064767742810627,0.005568744112296807,283861,310633
+E2,e1_e2,,autoencoder,mahalanobis_oracle,DoS Hulk,recall,0.8094502182899973,0.8046700137028825,0.8144824260913396,25883,310633
+E2,e1_e2,,autoencoder,mahalanobis_oracle,FTP-Patator,recall,0.0,0.0,0.0,889,310633
+E2,e1_e2,,autoencoder,mahalanobis_oracle,all_flows,roc_auc,0.9815034579524574,,,310633,310633
+E2,e1_e2,,autoencoder,mahalanobis_oracle,DoS Hulk,roc_auc_vs_benign,0.9828940817243278,,,25883,310633
+E2,e1_e2,,autoencoder,mahalanobis_oracle,FTP-Patator,roc_auc_vs_benign,0.9410158144346611,,,889,310633
+E2,e1_e2,,autoencoder,mse_p99,all_flows,accuracy,0.9745133324534097,0.9739691211172027,0.9751250672014886,310633,310633
+E2,e1_e2,,autoencoder,mse_p99,attack,precision,0.8855355171144644,0.8815432546042546,0.8894833090270635,26772,310633
+E2,e1_e2,,autoencoder,mse_p99,attack,recall,0.8088301210219633,0.8041481084028069,0.8135786922525263,26772,310633
+E2,e1_e2,,autoencoder,mse_p99,attack,f1,0.8454465592972181,0.8422015727471533,0.8490472849304997,26772,310633
+E2,e1_e2,,autoencoder,mse_p99,benign,fpr,0.009860459872965993,0.009502429497995709,0.010226434093489665,283861,310633
+E2,e1_e2,,autoencoder,mse_p99,DoS Hulk,recall,0.8364177259204884,0.8319697667597519,0.8408252972131509,25883,310633
+E2,e1_e2,,autoencoder,mse_p99,FTP-Patator,recall,0.00562429696287964,0.0011363313899494375,0.011038138076539881,889,310633
+E2,e1_e2,,autoencoder,mse_p99,all_flows,roc_auc,0.9788301850864793,,,310633,310633
+E2,e1_e2,,autoencoder,mse_p99,DoS Hulk,roc_auc_vs_benign,0.9802328010332645,,,25883,310633
+E2,e1_e2,,autoencoder,mse_p99,FTP-Patator,roc_auc_vs_benign,0.9379933925660766,,,889,310633
+E2,e1_e2,,autoencoder,mse_oracle,all_flows,accuracy,0.9776810577111897,0.9771820765984297,0.9782317879941925,310633,310633
+E2,e1_e2,,autoencoder,mse_oracle,attack,precision,0.9492730649033018,0.9466173362643922,0.9519568280101044,26772,310633
+E2,e1_e2,,autoencoder,mse_oracle,attack,recall,0.782870162856716,0.7778130797469062,0.7879674223712008,26772,310633
+E2,e1_e2,,autoencoder,mse_oracle,attack,f1,0.8580786473153057,0.8548845141158103,0.8613688693093273,26772,310633
+E2,e1_e2,,autoencoder,mse_oracle,benign,fpr,0.003945593089575532,0.0037157601953576565,0.004158419125109659,283861,310633
+E2,e1_e2,,autoencoder,mse_oracle,DoS Hulk,recall,0.8097593014720087,0.8050719874743485,0.8148799272003181,25883,310633
+E2,e1_e2,,autoencoder,mse_oracle,FTP-Patator,recall,0.0,0.0,0.0,889,310633
+E2,e1_e2,,autoencoder,mse_oracle,all_flows,roc_auc,0.9788301850864793,,,310633,310633
+E2,e1_e2,,autoencoder,mse_oracle,DoS Hulk,roc_auc_vs_benign,0.9802328010332645,,,25883,310633
+E2,e1_e2,,autoencoder,mse_oracle,FTP-Patator,roc_auc_vs_benign,0.9379933925660766,,,889,310633
+E3,e3_dos_hulk,DoS Hulk,random_forest,binary,all_flows,accuracy,0.6226645732379337,0.6211511926420936,0.6241145386876127,457304,457304
+E3,e3_dos_hulk,DoS Hulk,random_forest,binary,attack,precision,0.9988738738738738,0.9964453922180432,1.0,173443,457304
+E3,e3_dos_hulk,DoS Hulk,random_forest,binary,attack,recall,0.00511407205825545,0.004798641569456904,0.005432502402397126,173443,457304
+E3,e3_dos_hulk,DoS Hulk,random_forest,binary,attack,f1,0.010176044421244644,0.009551446424849837,0.01080611884438416,173443,457304
+E3,e3_dos_hulk,DoS Hulk,random_forest,binary,benign,fpr,3.5228509728352962e-06,0.0,1.0596187421588643e-05,283861,457304
+E3,e3_dos_hulk,DoS Hulk,random_forest,binary,DoS Hulk,recall,0.0,0.0,0.0,172554,457304
+E3,e3_dos_hulk,DoS Hulk,random_forest,binary,FTP-Patator,recall,0.9977502812148481,0.994362862363561,1.0,889,457304
+E3,e3_dos_hulk,DoS Hulk,random_forest,binary,all_flows,roc_auc,0.5035339982451679,,,457304,457304
+E3,e3_dos_hulk,DoS Hulk,random_forest,binary,DoS Hulk,roc_auc_vs_benign,0.5009762008096889,,,172554,457304
+E3,e3_dos_hulk,DoS Hulk,random_forest,binary,FTP-Patator,roc_auc_vs_benign,0.9999998910254199,,,889,457304
+E3,e3_dos_hulk,DoS Hulk,random_forest,multiclass,all_flows,accuracy,0.6226645732379337,0.6211511926420936,0.6241145386876127,457304,457304
+E3,e3_dos_hulk,DoS Hulk,random_forest,multiclass,attack,precision,0.9988738738738738,0.9964453922180432,1.0,173443,457304
+E3,e3_dos_hulk,DoS Hulk,random_forest,multiclass,attack,recall,0.00511407205825545,0.004798641569456904,0.005432502402397126,173443,457304
+E3,e3_dos_hulk,DoS Hulk,random_forest,multiclass,attack,f1,0.010176044421244644,0.009551446424849837,0.01080611884438416,173443,457304
+E3,e3_dos_hulk,DoS Hulk,random_forest,multiclass,benign,fpr,3.5228509728352962e-06,0.0,1.0596187421588643e-05,283861,457304
+E3,e3_dos_hulk,DoS Hulk,random_forest,multiclass,DoS Hulk,recall,0.0,0.0,0.0,172554,457304
+E3,e3_dos_hulk,DoS Hulk,random_forest,multiclass,FTP-Patator,recall,0.9977502812148481,0.994362862363561,1.0,889,457304
+E3,e3_dos_hulk,DoS Hulk,random_forest,multiclass,all_flows,accuracy_multiclass,0.6226645732379337,0.6211511926420936,0.6241145386876127,457304,457304
+E3,e3_dos_hulk,DoS Hulk,random_forest,multiclass,all_flows,f1_macro,0.5884046268224185,0.5875535896137998,0.589048095543411,457304,457304
+E3,e3_dos_hulk,DoS Hulk,random_forest,multiclass,Benign,class_precision,0.6219326228703639,0.6204377838791032,0.623403205666438,283861,457304
+E3,e3_dos_hulk,DoS Hulk,random_forest,multiclass,Benign,class_recall,0.9999964771490272,0.9999894038125784,1.0,283861,457304
+E3,e3_dos_hulk,DoS Hulk,random_forest,multiclass,Benign,class_f1,0.7669021190716447,0.7657649867910777,0.7680181262179884,283861,457304
+E3,e3_dos_hulk,DoS Hulk,random_forest,multiclass,DoS Hulk,class_precision,0.0,0.0,0.0,172554,457304
+E3,e3_dos_hulk,DoS Hulk,random_forest,multiclass,DoS Hulk,class_recall,0.0,0.0,0.0,172554,457304
+E3,e3_dos_hulk,DoS Hulk,random_forest,multiclass,DoS Hulk,class_f1,0.0,0.0,0.0,172554,457304
+E3,e3_dos_hulk,DoS Hulk,random_forest,multiclass,FTP-Patator,class_precision,0.9988738738738738,0.9964453922180432,1.0,889,457304
+E3,e3_dos_hulk,DoS Hulk,random_forest,multiclass,FTP-Patator,class_recall,0.9977502812148481,0.994362862363561,1.0,889,457304
+E3,e3_dos_hulk,DoS Hulk,random_forest,multiclass,FTP-Patator,class_f1,0.9983117613956105,0.9960607765897581,1.0,889,457304
+E3,e3_dos_hulk,DoS Hulk,autoencoder,mahalanobis_p99,all_flows,accuracy,0.924341357171597,0.9235846942077917,0.9251351398631982,457304,457304
+E3,e3_dos_hulk,DoS Hulk,autoencoder,mahalanobis_p99,attack,precision,0.9807284814071048,0.9800339376731019,0.9814624944118333,173443,457304
+E3,e3_dos_hulk,DoS Hulk,autoencoder,mahalanobis_p99,attack,recall,0.8165622135225982,0.8147916576985521,0.8184140956148465,173443,457304
+E3,e3_dos_hulk,DoS Hulk,autoencoder,mahalanobis_p99,attack,f1,0.8911477947353021,0.890035403894379,0.8922996552962362,173443,457304
+E3,e3_dos_hulk,DoS Hulk,autoencoder,mahalanobis_p99,benign,fpr,0.00980409425740063,0.00943854066672306,0.010154170405429475,283861,457304
+E3,e3_dos_hulk,DoS Hulk,autoencoder,mahalanobis_p99,DoS Hulk,recall,0.8207575599522469,0.8190140538471435,0.8226738192901256,172554,457304
+E3,e3_dos_hulk,DoS Hulk,autoencoder,mahalanobis_p99,FTP-Patator,recall,0.0022497187851518562,0.0,0.005662674658387326,889,457304
+E3,e3_dos_hulk,DoS Hulk,autoencoder,mahalanobis_p99,all_flows,roc_auc,0.9820563948864489,,,457304,457304
+E3,e3_dos_hulk,DoS Hulk,autoencoder,mahalanobis_p99,DoS Hulk,roc_auc_vs_benign,0.9822678363831493,,,172554,457304
+E3,e3_dos_hulk,DoS Hulk,autoencoder,mahalanobis_p99,FTP-Patator,roc_auc_vs_benign,0.9410158144346611,,,889,457304
+E3,e3_dos_hulk,DoS Hulk,autoencoder,mahalanobis_oracle,all_flows,accuracy,0.9232304987491909,0.9224323425992338,0.9240483901299792,457304,457304
+E3,e3_dos_hulk,DoS Hulk,autoencoder,mahalanobis_oracle,attack,precision,0.9893246742221656,0.9888100471448804,0.9898434997619406,173443,457304
+E3,e3_dos_hulk,DoS Hulk,autoencoder,mahalanobis_oracle,attack,recall,0.8062879447426532,0.8043920605223833,0.808281099431924,173443,457304
+E3,e3_dos_hulk,DoS Hulk,autoencoder,mahalanobis_oracle,attack,f1,0.8884773361880831,0.8873162536414961,0.8897071528176387,173443,457304
+E3,e3_dos_hulk,DoS Hulk,autoencoder,mahalanobis_oracle,benign,fpr,0.005315982118008462,0.005053081155219592,0.005574813199264573,283861,457304
+E3,e3_dos_hulk,DoS Hulk,autoencoder,mahalanobis_oracle,DoS Hulk,recall,0.8104419486073925,0.8086013156059604,0.8124508912501738,172554,457304
+E3,e3_dos_hulk,DoS Hulk,autoencoder,mahalanobis_oracle,FTP-Patator,recall,0.0,0.0,0.0,889,457304
+E3,e3_dos_hulk,DoS Hulk,autoencoder,mahalanobis_oracle,all_flows,roc_auc,0.9820563948864489,,,457304,457304
+E3,e3_dos_hulk,DoS Hulk,autoencoder,mahalanobis_oracle,DoS Hulk,roc_auc_vs_benign,0.9822678363831493,,,172554,457304
+E3,e3_dos_hulk,DoS Hulk,autoencoder,mahalanobis_oracle,FTP-Patator,roc_auc_vs_benign,0.9410158144346611,,,889,457304
+E3,e3_dos_hulk,DoS Hulk,autoencoder,mse_p99,all_flows,accuracy,0.9302280321186782,0.9294996326294981,0.9309977607893217,457304,457304
+E3,e3_dos_hulk,DoS Hulk,autoencoder,mse_p99,attack,precision,0.980976524800522,0.9803157943686477,0.9817016286799956,173443,457304
+E3,e3_dos_hulk,DoS Hulk,autoencoder,mse_p99,attack,recall,0.8321754120950399,0.8304707279980185,0.8339508881304515,173443,457304
+E3,e3_dos_hulk,DoS Hulk,autoencoder,mse_p99,attack,f1,0.9004700898692045,0.8994210638999293,0.901543025796026,173443,457304
+E3,e3_dos_hulk,DoS Hulk,autoencoder,mse_p99,benign,fpr,0.009860459872965993,0.00949488963794735,0.010209192583549236,283861,457304
+E3,e3_dos_hulk,DoS Hulk,autoencoder,mse_p99,DoS Hulk,recall,0.8364338120240621,0.8347512933174326,0.8382719510728338,172554,457304
+E3,e3_dos_hulk,DoS Hulk,autoencoder,mse_p99,FTP-Patator,recall,0.00562429696287964,0.0011829497626936515,0.010801785802610162,889,457304
+E3,e3_dos_hulk,DoS Hulk,autoencoder,mse_p99,all_flows,roc_auc,0.979362128758217,,,457304,457304
+E3,e3_dos_hulk,DoS Hulk,autoencoder,mse_p99,DoS Hulk,roc_auc_vs_benign,0.9795752609166997,,,172554,457304
+E3,e3_dos_hulk,DoS Hulk,autoencoder,mse_p99,FTP-Patator,roc_auc_vs_benign,0.9379933925660766,,,889,457304
+E3,e3_dos_hulk,DoS Hulk,autoencoder,mse_oracle,all_flows,accuracy,0.9238646502108007,0.9230598792050801,0.9246827602645068,457304,457304
+E3,e3_dos_hulk,DoS Hulk,autoencoder,mse_oracle,attack,precision,0.9920491814916303,0.9916169133844918,0.9924905874299884,173443,457304
+E3,e3_dos_hulk,DoS Hulk,autoencoder,mse_oracle,attack,recall,0.8057171520326563,0.803836090791683,0.8076707846558443,173443,457304
+E3,e3_dos_hulk,DoS Hulk,autoencoder,mse_oracle,attack,f1,0.8892268436474934,0.8880676481448624,0.8904148220677478,173443,457304
+E3,e3_dos_hulk,DoS Hulk,autoencoder,mse_oracle,benign,fpr,0.003945593089575532,0.0037196893983133107,0.004167504787127184,283861,457304
+E3,e3_dos_hulk,DoS Hulk,autoencoder,mse_oracle,DoS Hulk,recall,0.8098682151674258,0.8080143852837828,0.8118778444857642,172554,457304
+E3,e3_dos_hulk,DoS Hulk,autoencoder,mse_oracle,FTP-Patator,recall,0.0,0.0,0.0,889,457304
+E3,e3_dos_hulk,DoS Hulk,autoencoder,mse_oracle,all_flows,roc_auc,0.979362128758217,,,457304,457304
+E3,e3_dos_hulk,DoS Hulk,autoencoder,mse_oracle,DoS Hulk,roc_auc_vs_benign,0.9795752609166997,,,172554,457304
+E3,e3_dos_hulk,DoS Hulk,autoencoder,mse_oracle,FTP-Patator,roc_auc_vs_benign,0.9379933925660766,,,889,457304
+E3,e3_ftp-patator,FTP-Patator,random_forest,binary,all_flows,accuracy,0.9810720655365871,0.9805968872655392,0.9815632414760938,315671,315671
+E3,e3_ftp-patator,FTP-Patator,random_forest,binary,attack,precision,0.9992270531400966,0.9988528691339753,0.9995376514833643,31810,315671
+E3,e3_ftp-patator,FTP-Patator,random_forest,binary,attack,recall,0.8127947186419365,0.8085281918475467,0.8172255660611232,31810,315671
+E3,e3_ftp-patator,FTP-Patator,random_forest,binary,attack,f1,0.8964202132270088,0.8938441647658888,0.8991477557334501,31810,315671
+E3,e3_ftp-patator,FTP-Patator,random_forest,binary,benign,fpr,7.045701945670592e-05,4.2247827341011256e-05,0.00010561024506021846,283861,315671
+E3,e3_ftp-patator,FTP-Patator,random_forest,binary,DoS Hulk,recall,0.9989182088629602,0.9984901613528923,0.9992701094413889,25883,315671
+E3,e3_ftp-patator,FTP-Patator,random_forest,binary,FTP-Patator,recall,0.0,0.0,0.0,5927,315671
+E3,e3_ftp-patator,FTP-Patator,random_forest,binary,all_flows,roc_auc,0.9076521398095271,,,315671,315671
+E3,e3_ftp-patator,FTP-Patator,random_forest,binary,DoS Hulk,roc_auc_vs_benign,0.999999388336272,,,25883,315671
+E3,e3_ftp-patator,FTP-Patator,random_forest,binary,FTP-Patator,roc_auc_vs_benign,0.5043749618750345,,,5927,315671
+E3,e3_ftp-patator,FTP-Patator,random_forest,multiclass,all_flows,accuracy,0.9810720655365871,0.9805968872655392,0.9815632414760938,315671,315671
+E3,e3_ftp-patator,FTP-Patator,random_forest,multiclass,attack,precision,0.9992270531400966,0.9988528691339753,0.9995376514833643,31810,315671
+E3,e3_ftp-patator,FTP-Patator,random_forest,multiclass,attack,recall,0.8127947186419365,0.8085281918475467,0.8172255660611232,31810,315671
+E3,e3_ftp-patator,FTP-Patator,random_forest,multiclass,attack,f1,0.8964202132270088,0.8938441647658888,0.8991477557334501,31810,315671
+E3,e3_ftp-patator,FTP-Patator,random_forest,multiclass,benign,fpr,7.045701945670592e-05,4.2247827341011256e-05,0.00010561024506021846,283861,315671
+E3,e3_ftp-patator,FTP-Patator,random_forest,multiclass,DoS Hulk,recall,0.9989182088629602,0.9984901613528923,0.9992701094413889,25883,315671
+E3,e3_ftp-patator,FTP-Patator,random_forest,multiclass,FTP-Patator,recall,0.0,0.0,0.0,5927,315671
+E3,e3_ftp-patator,FTP-Patator,random_forest,multiclass,all_flows,accuracy_multiclass,0.9810720655365871,0.9805968872655392,0.9815632414760938,315671,315671
+E3,e3_ftp-patator,FTP-Patator,random_forest,multiclass,all_flows,f1_macro,0.6628856584975623,0.6627572259654692,0.6630141921160174,315671,315671
+E3,e3_ftp-patator,FTP-Patator,random_forest,multiclass,Benign,class_precision,0.9794510621264614,0.9789170235848351,0.9799799231873385,283861,315671
+E3,e3_ftp-patator,FTP-Patator,random_forest,multiclass,Benign,class_recall,0.9999295429805433,0.9998943897549398,0.9999577521726589,283861,315671
+E3,e3_ftp-patator,FTP-Patator,random_forest,multiclass,Benign,class_f1,0.98958436835949,0.9893225210337953,0.9898559363718054,283861,315671
+E3,e3_ftp-patator,FTP-Patator,random_forest,multiclass,DoS Hulk,class_precision,0.9992270531400966,0.9988528691339753,0.9995376514833643,25883,315671
+E3,e3_ftp-patator,FTP-Patator,random_forest,multiclass,DoS Hulk,class_recall,0.9989182088629602,0.9984901613528923,0.9992701094413889,25883,315671
+E3,e3_ftp-patator,FTP-Patator,random_forest,multiclass,DoS Hulk,class_f1,0.9990726071331968,0.9988002476975913,0.9993229517719595,25883,315671
+E3,e3_ftp-patator,FTP-Patator,random_forest,multiclass,FTP-Patator,class_precision,0.0,0.0,0.0,5927,315671
+E3,e3_ftp-patator,FTP-Patator,random_forest,multiclass,FTP-Patator,class_recall,0.0,0.0,0.0,5927,315671
+E3,e3_ftp-patator,FTP-Patator,random_forest,multiclass,FTP-Patator,class_f1,0.0,0.0,0.0,5927,315671
+E3,e3_ftp-patator,FTP-Patator,autoencoder,mahalanobis_p99,all_flows,accuracy,0.9576394410636391,0.9569106759886084,0.958317441260046,315671,315671
+E3,e3_ftp-patator,FTP-Patator,autoencoder,mahalanobis_p99,attack,precision,0.8840609898350275,0.8799657304613787,0.888150988380502,31810,315671
+E3,e3_ftp-patator,FTP-Patator,autoencoder,mahalanobis_p99,attack,recall,0.6671172587236718,0.6618008670777077,0.6720009630605079,31810,315671
+E3,e3_ftp-patator,FTP-Patator,autoencoder,mahalanobis_p99,attack,f1,0.7604185329845559,0.7563640105219048,0.7640231401065787,31810,315671
+E3,e3_ftp-patator,FTP-Patator,autoencoder,mahalanobis_p99,benign,fpr,0.00980409425740063,0.00942611663369221,0.010166590947139672,283861,315671
+E3,e3_ftp-patator,FTP-Patator,autoencoder,mahalanobis_p99,DoS Hulk,recall,0.819456786307615,0.8148302748601138,0.8240575221340104,25883,315671
+E3,e3_ftp-patator,FTP-Patator,autoencoder,mahalanobis_p99,FTP-Patator,recall,0.0018559136156571622,0.0008359144234520426,0.0030820751639620333,5927,315671
+E3,e3_ftp-patator,FTP-Patator,autoencoder,mahalanobis_p99,all_flows,roc_auc,0.9751206772202902,,,315671,315671
+E3,e3_ftp-patator,FTP-Patator,autoencoder,mahalanobis_p99,DoS Hulk,roc_auc_vs_benign,0.9828940817243278,,,25883,315671
+E3,e3_ftp-patator,FTP-Patator,autoencoder,mahalanobis_p99,FTP-Patator,roc_auc_vs_benign,0.9411744938597358,,,5927,315671
+E3,e3_ftp-patator,FTP-Patator,autoencoder,mahalanobis_oracle,all_flows,accuracy,0.9608199676245205,0.9601293752039307,0.9614915529142684,315671,315671
+E3,e3_ftp-patator,FTP-Patator,autoencoder,mahalanobis_oracle,attack,precision,0.9328138913624221,0.9294229780020583,0.9360079169945299,31810,315671
+E3,e3_ftp-patator,FTP-Patator,autoencoder,mahalanobis_oracle,attack,recall,0.6586293618359007,0.653366465374207,0.6636430599211984,31810,315671
+E3,e3_ftp-patator,FTP-Patator,autoencoder,mahalanobis_oracle,attack,f1,0.772102450709416,0.7680917881290009,0.7756916535601703,31810,315671
+E3,e3_ftp-patator,FTP-Patator,autoencoder,mahalanobis_oracle,benign,fpr,0.005315982118008462,0.005050009688226981,0.005601411474442847,283861,315671
+E3,e3_ftp-patator,FTP-Patator,autoencoder,mahalanobis_oracle,DoS Hulk,recall,0.8094502182899973,0.8045888499643296,0.8140990940603743,25883,315671
+E3,e3_ftp-patator,FTP-Patator,autoencoder,mahalanobis_oracle,FTP-Patator,recall,0.0,0.0,0.0,5927,315671
+E3,e3_ftp-patator,FTP-Patator,autoencoder,mahalanobis_oracle,all_flows,roc_auc,0.9751206772202902,,,315671,315671
+E3,e3_ftp-patator,FTP-Patator,autoencoder,mahalanobis_oracle,DoS Hulk,roc_auc_vs_benign,0.9828940817243278,,,25883,315671
+E3,e3_ftp-patator,FTP-Patator,autoencoder,mahalanobis_oracle,FTP-Patator,roc_auc_vs_benign,0.9411744938597358,,,5927,315671
+E3,e3_ftp-patator,FTP-Patator,autoencoder,mse_p99,all_flows,accuracy,0.9590586401665024,0.9583838870216143,0.9597112975217869,315671,315671
+E3,e3_ftp-patator,FTP-Patator,autoencoder,mse_p99,attack,precision,0.8856804443718347,0.8817843892897695,0.8894102253696867,31810,315671
+E3,e3_ftp-patator,FTP-Patator,autoencoder,mse_p99,attack,recall,0.6817038667085822,0.6766106203511391,0.6869518896058336,31810,315671
+E3,e3_ftp-patator,FTP-Patator,autoencoder,mse_p99,attack,f1,0.7704195829040394,0.7666609115493999,0.7742351475653453,31810,315671
+E3,e3_ftp-patator,FTP-Patator,autoencoder,mse_p99,benign,fpr,0.009860459872965993,0.009523016513397431,0.01021435653785679,283861,315671
+E3,e3_ftp-patator,FTP-Patator,autoencoder,mse_p99,DoS Hulk,recall,0.8364177259204884,0.8318406039052789,0.8408887471753496,25883,315671
+E3,e3_ftp-patator,FTP-Patator,autoencoder,mse_p99,FTP-Patator,recall,0.006073899105787076,0.004213507236753787,0.00804413179051114,5927,315671
+E3,e3_ftp-patator,FTP-Patator,autoencoder,mse_p99,all_flows,roc_auc,0.9724739237900972,,,315671,315671
+E3,e3_ftp-patator,FTP-Patator,autoencoder,mse_p99,DoS Hulk,roc_auc_vs_benign,0.9802328010332645,,,25883,315671
+E3,e3_ftp-patator,FTP-Patator,autoencoder,mse_p99,FTP-Patator,roc_auc_vs_benign,0.9385911804654993,,,5927,315671
+E3,e3_ftp-patator,FTP-Patator,autoencoder,mse_oracle,all_flows,accuracy,0.9620776061152275,0.9614122773393818,0.9627461027462135,315671,315671
+E3,e3_ftp-patator,FTP-Patator,autoencoder,mse_oracle,attack,precision,0.9492730649033018,0.9463224989979848,0.9520852651819416,31810,315671
+E3,e3_ftp-patator,FTP-Patator,autoencoder,mse_oracle,attack,recall,0.6588808550770198,0.6537794329170554,0.6635026838075271,31810,315671
+E3,e3_ftp-patator,FTP-Patator,autoencoder,mse_oracle,attack,f1,0.7778581899831134,0.7740937267780184,0.781459943711406,31810,315671
+E3,e3_ftp-patator,FTP-Patator,autoencoder,mse_oracle,benign,fpr,0.003945593089575532,0.0037202859825512173,0.004182188424787135,283861,315671
+E3,e3_ftp-patator,FTP-Patator,autoencoder,mse_oracle,DoS Hulk,recall,0.8097593014720087,0.8050594044435279,0.8143943219780604,25883,315671
+E3,e3_ftp-patator,FTP-Patator,autoencoder,mse_oracle,FTP-Patator,recall,0.0,0.0,0.0,5927,315671
+E3,e3_ftp-patator,FTP-Patator,autoencoder,mse_oracle,all_flows,roc_auc,0.9724739237900972,,,315671,315671
+E3,e3_ftp-patator,FTP-Patator,autoencoder,mse_oracle,DoS Hulk,roc_auc_vs_benign,0.9802328010332645,,,25883,315671
+E3,e3_ftp-patator,FTP-Patator,autoencoder,mse_oracle,FTP-Patator,roc_auc_vs_benign,0.9385911804654993,,,5927,315671
