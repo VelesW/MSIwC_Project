@@ -1,0 +1,9 @@
+# Test configuration only; dependencies are pinned in requirements.txt / requirements-dev.txt.
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "-ra"
+markers = [
+    "artifacts: checks on the generated data/model artifacts in dataset/processed/ (skipped when absent)",
+]
+filterwarnings = ["ignore::DeprecationWarning"]

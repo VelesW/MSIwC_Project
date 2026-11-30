@@ -222,3 +222,11 @@ __marimo__/
 # Dataset
 dataset/
 dataset_CIC-IDS2017.zip
+
+# LaTeX build files (the PDF itself is tracked)
+docs_pl/**/*.aux
+docs_pl/**/*.log
+docs_pl/**/*.toc
+docs_pl/**/*.lof
+docs_pl/**/*.lot
+docs_pl/**/*.out
